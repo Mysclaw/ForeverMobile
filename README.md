@@ -7,6 +7,10 @@ Disponible en español, English, Français, Deutsch, Русский y 中文.
 *A phone inside WoW Forever: chats, voice and video calls, camera and gallery, LFL, bank viewer,
 /who search, auction prices, music player. Available in 6 languages.*
 
+## ☕ Invítame a un café
+
+Forever Mobile es gratis. Si te gusta y quieres apoyar su desarrollo: **[paypal.me/xMysclaw](https://paypal.me/xMysclaw)**
+
 ## Descargar
 
 - **Addon**: en CurseForge (busca *Forever Mobile*) o en [Releases](../../releases) → `ForeverMobile-Addon.zip`.
