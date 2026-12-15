@@ -60,13 +60,21 @@ function Find-WoWRoot {
       foreach ($m in [regex]::Matches($txt, '[A-Za-z]:[\\/][^\x00-\x1f"<>|*?]{0,200}?World of Warcraft')) { $cands.Add(($m.Value -replace '/', '\')) }
     }
   } catch { }
-  foreach ($c in $cands) { $r = Resolve-WoWRoot $c; if ($r) { return $r } }
-  # Último recurso: los sitios habituales de cada disco
+  # además, los sitios habituales de cada disco (C:, D:, E:...)
   $drives = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { $_.Root })
   $rel = @('World of Warcraft', 'Program Files (x86)\World of Warcraft', 'Program Files\World of Warcraft',
            'Games\World of Warcraft', 'Juegos\World of Warcraft', 'Blizzard\World of Warcraft',
            'Battle.net\World of Warcraft', 'Program Files (x86)\Battle.net\World of Warcraft')
-  foreach ($d in $drives) { foreach ($r in $rel) { $p = Join-Path $d $r; if (Test-WoWRoot $p) { return $p } } }
+  foreach ($d in $drives) { foreach ($r in $rel) { $cands.Add((Join-Path $d $r)) } }
+  # Puede haber restos de una instalación vieja en otro disco: gana la carpeta que tiene WoW Forever (_forever_)
+  $found = New-Object System.Collections.Generic.List[string]
+  foreach ($c in $cands) {
+    $r = Resolve-WoWRoot $c
+    if ($r -and -not $found.Contains($r)) { $found.Add($r) }
+  }
+  foreach ($r in $found) { if (Test-Path (Join-Path $r '_forever_\Interface')) { return $r } }
+  foreach ($r in $found) { if (Test-Path (Join-Path $r '_forever_')) { return $r } }
+  if ($found.Count -gt 0) { return $found[0] }
   return $null
 }
 

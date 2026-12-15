@@ -36,8 +36,13 @@ $compDir = $dst
 . (Join-Path $dst 'Actualizar.ps1')
 Write-Host ('  Companion ' + $script:compVersion + ' instalado en: ' + $dst)
 
-# 2. Buscar WoW (si no lo encuentra, te deja elegir la carpeta o escribirla)
+# 2. Buscar WoW (si no lo encuentra, o no es la buena, te deja elegir la carpeta o escribirla)
 $wow = Find-WoWRoot
+if ($wow) {
+  Write-Host ('  He encontrado World of Warcraft en: ' + $wow) -ForegroundColor Cyan
+  $ok = Read-Host '  ¿Es ahí donde juegas a WoW Forever? Pulsa Intro si es correcto, o escribe N para elegir otra carpeta'
+  if ($ok -match '^\s*[nN]') { $wow = $null }
+}
 if (-not $wow) {
   Write-Host '  No encuentro World of Warcraft automáticamente. Elige su carpeta en la ventana que se abre...' -ForegroundColor Yellow
   try {
