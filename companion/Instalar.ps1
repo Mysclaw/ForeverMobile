@@ -36,17 +36,29 @@ $compDir = $dst
 . (Join-Path $dst 'Actualizar.ps1')
 Write-Host ('  Companion ' + $script:compVersion + ' instalado en: ' + $dst)
 
-# 2. Buscar WoW (si no lo encuentra, te deja elegir la carpeta)
+# 2. Buscar WoW (si no lo encuentra, te deja elegir la carpeta o escribirla)
 $wow = Find-WoWRoot
 if (-not $wow) {
-  Add-Type -AssemblyName System.Windows.Forms
-  $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-  $dlg.Description = 'No encuentro WoW. Elige la carpeta "World of Warcraft".'
-  if ($dlg.ShowDialog() -eq 'OK') { $wow = $dlg.SelectedPath }
+  Write-Host '  No encuentro World of Warcraft automáticamente. Elige su carpeta en la ventana que se abre...' -ForegroundColor Yellow
+  try {
+    Add-Type -AssemblyName System.Windows.Forms
+    $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = 'Elige la carpeta "World of Warcraft" (o la carpeta _forever_ de dentro).'
+    $dlg.ShowNewFolderButton = $false
+    if ($dlg.ShowDialog($owner) -eq 'OK') { $wow = Resolve-WoWRoot $dlg.SelectedPath }
+    $owner.Dispose()
+  } catch { }
 }
-if (-not $wow) { Write-Host '  No he encontrado World of Warcraft.' -ForegroundColor Red; exit 1 }
-if ((Split-Path -Leaf $wow) -like '_*_') { $wow = Split-Path -Parent $wow }
-
+while (-not $wow) {
+  Write-Host ''
+  Write-Host '  Escribe o pega la ruta de la carpeta "World of Warcraft" (por ejemplo D:\Juegos\World of Warcraft)' -ForegroundColor Yellow
+  $p = (Read-Host '  Ruta (deja vacío para salir)').Trim('" ')
+  if (-not $p) { Write-Host '  Instalación cancelada.' -ForegroundColor Red; exit 1 }
+  $wow = Resolve-WoWRoot $p
+  if (-not $wow) { Write-Host '  En esa carpeta no veo World of Warcraft. Prueba otra vez.' -ForegroundColor Red }
+}
+Write-Host ('  World of Warcraft encontrado en: ' + $wow)
 $flavor = Join-Path $wow '_forever_'
 if (-not (Test-Path $flavor)) {
   $opts = @(Get-ChildItem $wow -Directory | Where-Object { $_.Name -like '_*_' -and (Get-ChildItem $_.FullName -Filter 'Wow*.exe' -ErrorAction SilentlyContinue) })

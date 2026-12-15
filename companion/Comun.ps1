@@ -22,25 +22,51 @@ function Save-CompConfig($c) {
   [IO.File]::WriteAllText($script:compConfigFile, ($c | ConvertTo-Json), $utf8)
 }
 
-# Carpeta "World of Warcraft" (sin preguntar nada: el Companion funciona oculto)
+# Carpeta "World of Warcraft" (sin preguntar nada: el Companion funciona oculto).
+# Busca en el registro, en los datos de Battle.net y en todos los discos.
+function Test-WoWRoot($p) {
+  if (-not $p -or -not (Test-Path $p)) { return $false }
+  return [bool](Get-ChildItem $p -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '_*_' -and ((Test-Path (Join-Path $_.FullName 'Interface')) -or (Get-ChildItem $_.FullName -Filter 'Wow*.exe' -ErrorAction SilentlyContinue)) })
+}
+
+# Si te dan una carpeta de dentro (_forever_, Interface, AddOns...), sube hasta "World of Warcraft"
+function Resolve-WoWRoot($p) {
+  $d = $p
+  for ($i = 0; $i -lt 5 -and $d; $i++) {
+    if (Test-WoWRoot $d) { return $d.TrimEnd('\') }
+    $d = Split-Path -Parent $d
+  }
+  return $null
+}
+
 function Find-WoWRoot {
-  $keys = 'HKLM:\SOFTWARE\WOW6432Node\Blizzard Entertainment\World of Warcraft',
-          'HKLM:\SOFTWARE\Blizzard Entertainment\World of Warcraft'
-  foreach ($k in $keys) {
+  $cands = New-Object System.Collections.Generic.List[string]
+  foreach ($k in @('HKLM:\SOFTWARE\WOW6432Node\Blizzard Entertainment\World of Warcraft',
+                   'HKLM:\SOFTWARE\Blizzard Entertainment\World of Warcraft')) {
+    try { $p = (Get-ItemProperty $k -ErrorAction Stop).InstallPath; if ($p) { $cands.Add($p) } } catch { }
+  }
+  foreach ($k in @('HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                   'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*')) {
     try {
-      $p = (Get-ItemProperty $k -ErrorAction Stop).InstallPath
-      if ($p) {
-        $p = $p.TrimEnd('\')
-        if ((Split-Path -Leaf $p) -like '_*_') { $p = Split-Path -Parent $p }
-        if (Test-Path $p) { return $p }
-      }
+      Get-ItemProperty $k -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'World of Warcraft*' -and $_.InstallLocation } |
+        ForEach-Object { $cands.Add($_.InstallLocation) }
     } catch { }
   }
-  foreach ($p in @("${env:ProgramFiles(x86)}\World of Warcraft", "$env:ProgramFiles\World of Warcraft",
-                   'C:\World of Warcraft', 'D:\World of Warcraft', 'E:\World of Warcraft',
-                   'D:\Games\World of Warcraft', 'D:\Juegos\World of Warcraft')) {
-    if (Test-Path $p) { return $p }
-  }
+  # Battle.net guarda las carpetas de sus juegos en product.db
+  try {
+    $db = Join-Path $env:ProgramData 'Battle.net\Agent\product.db'
+    if (Test-Path $db) {
+      $txt = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($db))
+      foreach ($m in [regex]::Matches($txt, '[A-Za-z]:[\\/][^\x00-\x1f"<>|*?]{0,200}?World of Warcraft')) { $cands.Add(($m.Value -replace '/', '\')) }
+    }
+  } catch { }
+  foreach ($c in $cands) { $r = Resolve-WoWRoot $c; if ($r) { return $r } }
+  # Último recurso: los sitios habituales de cada disco
+  $drives = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { $_.Root })
+  $rel = @('World of Warcraft', 'Program Files (x86)\World of Warcraft', 'Program Files\World of Warcraft',
+           'Games\World of Warcraft', 'Juegos\World of Warcraft', 'Blizzard\World of Warcraft',
+           'Battle.net\World of Warcraft', 'Program Files (x86)\Battle.net\World of Warcraft')
+  foreach ($d in $drives) { foreach ($r in $rel) { $p = Join-Path $d $r; if (Test-WoWRoot $p) { return $p } } }
   return $null
 }
 
