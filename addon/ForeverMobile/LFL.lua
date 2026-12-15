@@ -354,6 +354,17 @@ local function BuildLFL()
   scr.realTex = scr.realF:CreateTexture(nil, "ARTWORK")
   scr.realTex:SetAllPoints()
   scr.realF:Hide()
+  -- aviso sobre el pixel art: la foto real llega con Forever Mobile Companion
+  scr.prev = CreateFrame("Frame", nil, card)
+  scr.prev:SetPoint("BOTTOMLEFT", scr.photo, "BOTTOMLEFT")
+  scr.prev:SetPoint("BOTTOMRIGHT", scr.photo, "BOTTOMRIGHT")
+  scr.prev:SetHeight(30)
+  scr.prev:SetFrameLevel(scr.photo:GetFrameLevel() + 3)
+  H.Tex(scr.prev, "BACKGROUND", 0, 0, 0, 0.55):SetAllPoints()
+  scr.prevText = H.Text(scr.prev, 9, 1, 1, 1, "CENTER")
+  scr.prevText:SetPoint("LEFT", 6, 0)
+  scr.prevText:SetPoint("RIGHT", -6, 0)
+  scr.prev:Hide()
   scr.loading = H.Text(card, 11, 0.7, 0.7, 0.75, "CENTER")
   scr.loading:SetPoint("CENTER", scr.photo, "CENTER")
   scr.big = H.Avatar(card, 120)
@@ -429,6 +440,7 @@ local function BuildLFL()
     self.dots:SetText(#list > 1 and ((self.pi or 1) .. " / " .. #list) or "")
     self.big:Hide()
     self.loading:SetText("")
+    self.prev:Hide()
     if idx == nil then
       self.realF:Hide()
       self.photo:Clear()
@@ -449,6 +461,9 @@ local function BuildLFL()
     local px = pr.px[idx]
     if px then
       self.photo:SetPixels(px)
+      self.prevText:SetText(M:CompanionVersion() and L["Vista previa: la foto real aparecerá al reiniciar WoW, si su Companion la ha subido."]
+        or L["Vista previa: para ver las fotos reales instala Forever Mobile Companion."])
+      self.prev:Show()
     else
       self.photo:Clear()
       if px == false then

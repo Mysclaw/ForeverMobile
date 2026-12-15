@@ -842,7 +842,16 @@ local function BuildChat()
       nb = nb + 1
       local b = Bubble(self, nb)
       b.text:SetWidth(MAXW)
-      b.text:SetText(m.text)
+      local shown = m.text
+      local qid = m.text:match("|Hquest:(%d+)")
+      if qid then
+        local zone, tag = M:QuestMeta(qid)
+        if zone or tag then
+          shown = shown .. "\n|cff9fe0c8" .. (zone or "") .. ((zone and tag) and " · " or "") ..
+            (tag and ("|cffffd060" .. tag .. "|r") or "") .. "|r"
+        end
+      end
+      b.text:SetText(shown)
       local tw = b.text:GetUnboundedStringWidth()
       if tw < MAXW then b.text:SetWidth(math.ceil(tw) + 1) end
       local w = math.min(math.ceil(tw) + 1, MAXW)
@@ -911,8 +920,10 @@ local function CollectQuests()
       elseif not info.isHidden and info.questID then
         local ok, link = pcall(GetQuestLink, info.questID)
         local title = info.title or "?"
+        local tag = M:QuestTag(info.questID)
         list[#list + 1] = { link = (ok and link) or title, icon = "Interface\\GossipFrame\\AvailableQuestIcon",
-                            sub = header, search = title:lower() }
+                            sub = header .. (tag and ("  |cffffd060" .. tag .. "|r") or ""), search = title:lower(),
+                            questID = info.questID }
       end
     end
   end
@@ -1015,6 +1026,8 @@ local function BuildPicker()
             end
           end)
           r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+          r.share = Button(r, 70, 24, L["Compartir"], 0.1, 0.45, 0.38, 10)
+          r.share:SetPoint("RIGHT", -8, 0)
           self.prows[shown] = r
         end
         if it.contact then
@@ -1027,6 +1040,12 @@ local function BuildPicker()
           r.link = it.link
         end
         r.sub:SetText(it.sub or "")
+        r.share:SetShown(it.questID ~= nil)
+        r.title:SetPoint("RIGHT", it.questID and -84 or -10, 0)
+        r.sub:SetPoint("RIGHT", it.questID and -84 or -10, 0)
+        if it.questID then
+          r.share:SetScript("OnClick", function() M:ShareQuest(it.questID, self.chatKey) end)
+        end
         r:SetScript("OnClick", function() Choose(it) end)
         r:Show()
       end
@@ -1301,6 +1320,8 @@ function UI:UpdateVideoModel(force)
     src = "unit:" .. unit
   elseif call.look and call.look.race then
     src = "look"
+  elseif unit then
+    src = "far:" .. unit
   end
   if src == scr.vSource and not force then return end
   scr.vSource = src
@@ -1312,14 +1333,29 @@ function UI:UpdateVideoModel(force)
   elseif src == "look" then
     ok = ApplyLook(m, call.look)
   end
+  local function ShowFallback()
+    m:Hide()
+    scr.vAvatar:Show(); scr.vNote:Show()
+    local race = unit and UnitRace(unit)
+    local cls = unit and UnitClass(unit)
+    local who = (race and not M.IsSecret(race) and race or "") .. ((cls and not M.IsSecret(cls)) and (" " .. cls) or "")
+    scr.vNote:SetText((who ~= "" and (who .. "\n\n") or "") ..
+      L["Está lejos de ti: cuando estéis cerca le verás en 3D y moviéndose como él."])
+  end
   if ok then
     m:Show()
     m:SetPortraitZoom(0.55)
-    m:SetAnimation(0)
+    m:SetAnimation(scr.partnerAnim or 0)
     scr.vAvatar:Hide(); scr.vNote:Hide()
+    -- si el juego no llega a cargar el modelo (muy lejos), se enseña la tarjeta
+    C_Timer.After(0.8, function()
+      if scr.vSource == src and m.GetModelFileID then
+        local okf, fid = pcall(m.GetModelFileID, m)
+        if okf and (not fid or fid == 0) then ShowFallback() end
+      end
+    end)
   else
-    m:Hide()
-    scr.vAvatar:Show(); scr.vNote:Show()
+    ShowFallback()
   end
 end
 
@@ -1327,7 +1363,7 @@ local function PlayAnim(m, anim, dur)
   m.emoteUntil = GetTime() + dur
   m:SetAnimation(anim)
   C_Timer.After(dur, function()
-    if GetTime() >= (m.emoteUntil or 0) - 0.05 then m:SetAnimation(0) end
+    if GetTime() >= (m.emoteUntil or 0) - 0.05 then m:SetAnimation(m.curState or 0) end
   end)
 end
 
@@ -1349,12 +1385,21 @@ function M:OnVideoEvent(kind, a, mine)
       if scr.emoteTimer then scr.emoteTimer:Cancel() end
       scr.emoteTimer = C_Timer.NewTimer(2.5, function() scr.vEmote:SetText("") end)
     end
+  elseif kind == "state" then
+    local m = mine and scr.pip.model or scr.vModel
+    if not mine then scr.partnerAnim = a end
+    if m.curState == a then return end
+    m.curState = a
+    if (m.emoteUntil or 0) > GetTime() then return end
+    m:SetAnimation(a)
   elseif kind == "speak" then
     local m = mine and scr.pip.model or scr.vModel
     if mine then
       scr.pip:SetBackdropBorderColor(a and 0.2 or 0.8, a and 0.9 or 0.8, a and 0.5 or 0.85, 1)
     end
     if (m.emoteUntil or 0) > GetTime() then return end
+    -- hablar solo se nota si está quieto; si está corriendo o saltando, manda eso
+    if (m.curState or 0) ~= 0 then return end
     m:SetAnimation(a and 60 or 0)
   end
 end

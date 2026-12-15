@@ -1,4 +1,4 @@
-FOREVER MOBILE 0.21.0 (para WoW Forever)
+FOREVER MOBILE 0.22.0 (para WoW Forever)
 ========================================
 
 INSTALAR
@@ -42,7 +42,7 @@ IDIOMAS
 - Chino y ruso usan la fuente del juego con esas letras; si tu WoW está en otro idioma y no la
   trae, alguna letra podría verse como un cuadrado.
 
-MÚSICA
+SPOTIWOW (MÚSICA)
 - App tipo Spotify con tres fuentes: Música de WoW (bandas sonoras del propio juego, sin
   descargar nada), Alexander Nakarada (CC BY 4.0) y OpenGameArt (CC0).
 - Las 30 canciones de Nakarada y OpenGameArt vienen ya dentro del addon (carpeta "musica").

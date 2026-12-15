@@ -411,4 +411,13 @@ M.T.fr = {
   ["No encuentro esta foto revelada. Necesitas Forever Mobile Companion funcionando; después reinicia el juego."] = "Je ne trouve pas cette photo développée. Il faut que Forever Mobile Companion soit lancé ; redémarre ensuite le jeu.",
   ["Companion %s: fotos reales activadas."] = "Companion %s : vraies photos activées.",
   ["Para ver tus capturas reales instala Forever Mobile Companion (búscalo en GitHub)."] = "Pour voir tes vraies captures, installe Forever Mobile Companion (cherche-le sur GitHub).",
+  ["Está lejos de ti: cuando estéis cerca le verás en 3D y moviéndose como él."] = "Il est loin de toi : quand vous serez proches, tu le verras en 3D, bouger comme lui.",
+  ["Aquí no se pueden compartir misiones"] = "Impossible de partager des quêtes ici",
+  ["Esta misión no se puede compartir"] = "Cette quête ne peut pas être partagée",
+  ["Misión compartida con tu grupo"] = "Quête partagée avec ton groupe",
+  ["Para compartir una misión tenéis que estar en grupo"] = "Pour partager une quête, vous devez être en groupe",
+  ["Cuando entre en tu grupo, la misión se le compartirá sola"] = "Quand il rejoindra ton groupe, la quête lui sera partagée automatiquement",
+  ["Compartir"] = "Partager",
+  ["Vista previa: la foto real aparecerá al reiniciar WoW, si su Companion la ha subido."] = "Aperçu : la vraie photo apparaîtra après le redémarrage de WoW, si son Companion l'a envoyée.",
+  ["Vista previa: para ver las fotos reales instala Forever Mobile Companion."] = "Aperçu : pour voir les vraies photos, installe Forever Mobile Companion.",
 }

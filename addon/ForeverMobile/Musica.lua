@@ -5,7 +5,7 @@ local ADDON, M = ...
 local L = M.L
 local UI = M.UI
 
-table.insert(UI.homeApps, { "Música", "Interface\\Icons\\INV_Misc_Drum_01", "music" })
+table.insert(UI.homeApps, { "SpotiWow", "Interface\\Icons\\INV_Misc_Drum_01", "music" })
 
 local MUSDIR = "Interface\\AddOns\\" .. ADDON .. "\\musica\\"
 local GREEN = { 0.12, 0.84, 0.38 }

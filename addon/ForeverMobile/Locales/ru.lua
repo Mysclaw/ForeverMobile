@@ -411,4 +411,13 @@ M.T.ru = {
   ["No encuentro esta foto revelada. Necesitas Forever Mobile Companion funcionando; después reinicia el juego."] = "Не нахожу это фото проявленным. Нужен запущенный Forever Mobile Companion; затем перезапустите игру.",
   ["Companion %s: fotos reales activadas."] = "Companion %s: настоящие фото включены.",
   ["Para ver tus capturas reales instala Forever Mobile Companion (búscalo en GitHub)."] = "Чтобы видеть настоящие скриншоты, установите Forever Mobile Companion (найдите его на GitHub).",
+  ["Está lejos de ti: cuando estéis cerca le verás en 3D y moviéndose como él."] = "Он далеко: когда будете рядом, увидите его в 3D и как он двигается.",
+  ["Aquí no se pueden compartir misiones"] = "Здесь нельзя делиться заданиями",
+  ["Esta misión no se puede compartir"] = "Этим заданием нельзя поделиться",
+  ["Misión compartida con tu grupo"] = "Задание отправлено группе",
+  ["Para compartir una misión tenéis que estar en grupo"] = "Чтобы поделиться заданием, нужно быть в группе",
+  ["Cuando entre en tu grupo, la misión se le compartirá sola"] = "Когда он войдёт в группу, задание отправится автоматически",
+  ["Compartir"] = "Поделиться",
+  ["Vista previa: la foto real aparecerá al reiniciar WoW, si su Companion la ha subido."] = "Превью: настоящее фото появится после перезапуска WoW, если его Companion его загрузил.",
+  ["Vista previa: para ver las fotos reales instala Forever Mobile Companion."] = "Превью: чтобы видеть настоящие фото, установите Forever Mobile Companion.",
 }

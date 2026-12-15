@@ -3,7 +3,7 @@ local ADDON, M = ...
 local L = M.L
 local UI = M.UI
 
-table.insert(UI.homeApps, { "WoWapop", "Interface\\Icons\\INV_Misc_Coin_01", "ah" })
+table.insert(UI.homeApps, { "WoWapop", "Interface\\Icons\\INV_Misc_Bag_10", "ah" })
 
 ------------------------------------------------------------
 -- Datos (una tabla de precios por facción)

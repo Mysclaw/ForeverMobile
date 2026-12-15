@@ -3,7 +3,7 @@ local ADDON, M = ...
 local L = M.L
 local UI = M.UI
 
-table.insert(UI.homeApps, { "WoWBank", "Interface\\Icons\\INV_Misc_Coin_02", "bank" })
+table.insert(UI.homeApps, { "WoWBank", "Interface\\Icons\\Achievement_GuildPerk_MobileBanking", "bank" })
 
 ------------------------------------------------------------
 -- Datos guardados

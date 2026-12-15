@@ -1,12 +1,12 @@
 ## Interface: 16001, 120105
 ## Title: Forever Mobile
-## Notes: Un móvil dentro del juego: chats, llamadas y videollamadas, cámara, galería, LFL, WoWBank, Who?, WoWapop y Música.
-## Version: 0.21.0
-## Notes-enUS: A phone inside the game: chats, calls and video calls, camera, gallery, LFL, WoWBank, Who?, WoWapop and Music.
-## Notes-frFR: Un téléphone dans le jeu : discussions, appels et appels vidéo, appareil photo, galerie, LFL, WoWBank, Qui ?, WoWapop et Musique.
-## Notes-deDE: Ein Handy im Spiel: Chats, Anrufe und Videoanrufe, Kamera, Galerie, LFL, WoWBank, Wer?, WoWapop und Musik.
-## Notes-ruRU: Телефон прямо в игре: чаты, звонки и видеозвонки, камера, галерея, LFL, WoWBank, Кто?, WoWapop и Музыка.
-## Notes-zhCN: 游戏内的手机：聊天、语音和视频通话、相机、相册、LFL、WoWBank、谁？、WoWapop 和音乐。
+## Notes: Un móvil dentro del juego: chats, llamadas y videollamadas, cámara, galería, LFL, WoWBank, Who?, WoWapop y SpotiWow.
+## Version: 0.22.0
+## Notes-enUS: A phone inside the game: chats, calls and video calls, camera, gallery, LFL, WoWBank, Who?, WoWapop and SpotiWow.
+## Notes-frFR: Un téléphone dans le jeu : discussions, appels et appels vidéo, appareil photo, galerie, LFL, WoWBank, Qui ?, WoWapop et SpotiWow.
+## Notes-deDE: Ein Handy im Spiel: Chats, Anrufe und Videoanrufe, Kamera, Galerie, LFL, WoWBank, Wer?, WoWapop und SpotiWow.
+## Notes-ruRU: Телефон прямо в игре: чаты, звонки и видеозвонки, камера, галерея, LFL, WoWBank, Кто?, WoWapop и SpotiWow.
+## Notes-zhCN: 游戏内的手机：聊天、语音和视频通话、相机、相册、LFL、WoWBank、谁？、WoWapop 和 SpotiWow。
 ## SavedVariables: ForeverMobileDB, AzerothMovilDB
 ## IconTexture: Interface\AddOns\ForeverMobile\icono
 

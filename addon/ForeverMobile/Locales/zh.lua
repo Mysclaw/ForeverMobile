@@ -411,4 +411,13 @@ M.T.zh = {
   ["No encuentro esta foto revelada. Necesitas Forever Mobile Companion funcionando; después reinicia el juego."] = "找不到冲洗好的这张照片。需要运行 Forever Mobile Companion，然后重启游戏。",
   ["Companion %s: fotos reales activadas."] = "Companion %s：已启用真实照片。",
   ["Para ver tus capturas reales instala Forever Mobile Companion (búscalo en GitHub)."] = "要查看真实截图，请安装 Forever Mobile Companion（在 GitHub 上搜索）。",
+  ["Está lejos de ti: cuando estéis cerca le verás en 3D y moviéndose como él."] = "对方离你很远：靠近后就能看到对方的3D形象和实时动作。",
+  ["Aquí no se pueden compartir misiones"] = "这里无法共享任务",
+  ["Esta misión no se puede compartir"] = "这个任务无法共享",
+  ["Misión compartida con tu grupo"] = "任务已共享给队伍",
+  ["Para compartir una misión tenéis que estar en grupo"] = "要共享任务，你们需要在同一个队伍中",
+  ["Cuando entre en tu grupo, la misión se le compartirá sola"] = "对方加入队伍后，任务会自动共享",
+  ["Compartir"] = "共享",
+  ["Vista previa: la foto real aparecerá al reiniciar WoW, si su Companion la ha subido."] = "预览：如果对方的 Companion 已上传，重启 WoW 后会显示真实照片。",
+  ["Vista previa: para ver las fotos reales instala Forever Mobile Companion."] = "预览：安装 Forever Mobile Companion 即可查看真实照片。",
 }

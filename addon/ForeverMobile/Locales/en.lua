@@ -411,4 +411,13 @@ M.T.en = {
   ["No encuentro esta foto revelada. Necesitas Forever Mobile Companion funcionando; después reinicia el juego."] = "I can't find this photo developed. You need Forever Mobile Companion running; then restart the game.",
   ["Companion %s: fotos reales activadas."] = "Companion %s: real photos enabled.",
   ["Para ver tus capturas reales instala Forever Mobile Companion (búscalo en GitHub)."] = "To see your real screenshots, install Forever Mobile Companion (search for it on GitHub).",
+  ["Está lejos de ti: cuando estéis cerca le verás en 3D y moviéndose como él."] = "They're far away: when you're close you'll see them in 3D, moving just like them.",
+  ["Aquí no se pueden compartir misiones"] = "Quests can't be shared here",
+  ["Esta misión no se puede compartir"] = "This quest can't be shared",
+  ["Misión compartida con tu grupo"] = "Quest shared with your group",
+  ["Para compartir una misión tenéis que estar en grupo"] = "To share a quest you need to be in a group",
+  ["Cuando entre en tu grupo, la misión se le compartirá sola"] = "When they join your group, the quest will be shared automatically",
+  ["Compartir"] = "Share",
+  ["Vista previa: la foto real aparecerá al reiniciar WoW, si su Companion la ha subido."] = "Preview: the real photo will appear after restarting WoW, if their Companion has uploaded it.",
+  ["Vista previa: para ver las fotos reales instala Forever Mobile Companion."] = "Preview: to see real photos, install Forever Mobile Companion.",
 }

@@ -4,7 +4,7 @@ local L = M.L
 _G.ForeverMobile = M
 
 M.PREFIX = "AZMOVIL"
-M.VERSION = "0.21.0"
+M.VERSION = "0.22.0"
 
 local DEFAULTS = {
   chats = {},      -- [clave] = { display, msgs = { {me, text, t} }, unread, last }
@@ -200,6 +200,7 @@ end
 function M:SendText(key, text)
   text = text and (text:gsub("^%s+", ""):gsub("%s+$", ""))
   if not key or not text or text == "" then return end
+  M:SendQuestMeta(key, text)
   if key:sub(1, 3) == "bn:" then
     M:RefreshContacts()
     local c = M.contactByKey[key]
@@ -211,6 +212,81 @@ function M:SendText(key, text)
   else
     SendWhisper(text, key)
   end
+end
+
+------------------------------------------------------------
+-- Misiones: de qué zona son, si son de mazmorra/banda, y compartirlas con el grupo
+------------------------------------------------------------
+function M:QuestZoneFromLog(id)
+  if not (C_QuestLog and C_QuestLog.GetNumQuestLogEntries) then return nil end
+  local header
+  for i = 1, (C_QuestLog.GetNumQuestLogEntries() or 0) do
+    local info = C_QuestLog.GetInfo(i)
+    if info then
+      if info.isHeader then header = info.title elseif info.questID == id then return header end
+    end
+  end
+  return nil
+end
+
+function M:QuestTag(id)
+  if not (C_QuestLog and C_QuestLog.GetQuestTagInfo) then return nil end
+  local ok, t = pcall(C_QuestLog.GetQuestTagInfo, id)
+  if ok and type(t) == "table" and t.tagName and not IsSecret(t.tagName) and t.tagName ~= "" then return t.tagName end
+  return nil
+end
+
+-- zona y tipo de una misión: de tu diario o de lo que te contó quien te la envió
+function M:QuestMeta(id)
+  id = tonumber(id)
+  if not id then return nil end
+  M.db.questMeta = M.db.questMeta or {}
+  local e = M.db.questMeta[id]
+  local zone = (e and e.z ~= "" and e.z) or M:QuestZoneFromLog(id)
+  local tag = (e and e.t ~= "" and e.t) or M:QuestTag(id)
+  if (zone or tag) and not e then M.db.questMeta[id] = { z = zone or "", t = tag or "" } end
+  return zone, tag
+end
+
+-- si el mensaje lleva una misión y el otro tiene el addon, le decimos de dónde es antes del susurro
+function M:SendQuestMeta(key, text)
+  local c = M.contactByKey and M.contactByKey[key]
+  local char = (c and c.char) or (key:sub(1, 3) ~= "bn:" and key) or nil
+  for id in text:gmatch("|Hquest:(%d+)") do
+    local zone, tag = M:QuestMeta(id)
+    if char and (zone or tag) and M.hasAddon[Short(char)] then
+      M:Send(Short(char), "QI " .. id .. " " .. (zone or ""):gsub("\t", " ") .. "\t" .. (tag or ""))
+    end
+  end
+end
+
+function M:OnQuestInfo(rest)
+  local id, zone, tag = (rest or ""):match("^(%d+) ([^\t]*)\t(.*)$")
+  if not id then return end
+  M.db.questMeta = M.db.questMeta or {}
+  M.db.questMeta[tonumber(id)] = { z = zone, t = tag }
+end
+
+-- Compartir una misión con el grupo (si la otra persona no está, se la invita y se comparte al entrar)
+function M:ShareQuest(questID, key)
+  if not (C_QuestLog and C_QuestLog.SetSelectedQuest and QuestLogPushQuest) then
+    return M:Toast(L["Aquí no se pueden compartir misiones"])
+  end
+  if C_QuestLog.IsPushableQuest and not C_QuestLog.IsPushableQuest(questID) then
+    return M:Toast(L["Esta misión no se puede compartir"])
+  end
+  local c = key and M.contactByKey and M.contactByKey[key]
+  local char = (c and c.char) or (key and key:sub(1, 3) ~= "bn:" and key) or nil
+  char = char and Short(char)
+  local function push()
+    C_QuestLog.SetSelectedQuest(questID)
+    if pcall(QuestLogPushQuest) then M:Toast(L["Misión compartida con tu grupo"]) end
+  end
+  if IsInGroup() and (not char or UnitInParty(char) or UnitInRaid(char)) then return push() end
+  if not char then return M:Toast(L["Para compartir una misión tenéis que estar en grupo"]) end
+  M.pendingShare = { id = questID, char = char, t = GetTime() }
+  M:InviteToGroup(char)
+  M:Toast(L["Cuando entre en tu grupo, la misión se le compartirá sola"])
 end
 
 ------------------------------------------------------------
@@ -462,6 +538,7 @@ function M:CallConnected()
   call.start = GetTime()
   M:JoinVoice()
   M:SendLook(call.partner)
+  M:StartStateSync()
   -- el canal de voz del grupo a veces tarda en existir: segundo intento
   C_Timer.After(3, function()
     if M.call == call and call.state == "active" and C_VoiceChat and C_VoiceChat.GetActiveChannelID
@@ -527,6 +604,40 @@ function M:SendLook(target)
       end
     end
   end
+end
+
+-- Lo que hace tu personaje (quieto, andando, corriendo, saltando, lanzando, montado, muerto),
+-- para que en la videollamada tu modelo se mueva como tú, casi en tiempo real
+local ANIM = { stand = 0, walk = 4, run = 5, jump = 38, cast = 52, mount = 91, dead = 6, swim = 41 }
+function M:MyAnimState()
+  if UnitIsDeadOrGhost("player") then return ANIM.dead end
+  if IsMounted() then return ANIM.mount end
+  if IsFalling() then return ANIM.jump end
+  local ok, speed = pcall(GetUnitSpeed, "player")
+  speed = (ok and type(speed) == "number" and not IsSecret(speed)) and speed or 0
+  if IsSwimming() and speed > 0 then return ANIM.swim end
+  if speed > 0 then return speed < 4 and ANIM.walk or ANIM.run end
+  local okc, cast = pcall(UnitCastingInfo, "player")
+  local okh, chan = pcall(UnitChannelInfo, "player")
+  if (okc and cast) or (okh and chan) then return ANIM.cast end
+  return ANIM.stand
+end
+
+function M:StartStateSync()
+  if M.stateTicker then M.stateTicker:Cancel() end
+  local last, lastSent = nil, 0
+  M.stateTicker = C_Timer.NewTicker(0.25, function()
+    local call = M.call
+    if not call or call.state ~= "active" then M.stateTicker:Cancel(); M.stateTicker = nil; return end
+    local a = M:MyAnimState()
+    if M.OnVideoEvent then M:OnVideoEvent("state", a, true) end
+    local now = GetTime()
+    -- se avisa al otro solo cuando cambia (como mucho 3 veces por segundo) o cada 5 s por si se perdió algo
+    if (a ~= last and now - lastSent > 0.33) or now - lastSent > 5 then
+      last, lastSent = a, now
+      M:Send(call.partner, "ST " .. a)
+    end
+  end)
 end
 
 -- la unidad de grupo de la otra persona ("party1"...), si está en tu grupo
@@ -626,6 +737,9 @@ function M:OnCallMessage(cmd, sender, rest)
     end
   elseif cmd == "VIDEO" then
     M:SetVideo(rest == "1", true)
+  elseif cmd == "ST" then
+    local anim = tonumber(rest)
+    if anim and call.state == "active" and M.OnVideoEvent then M:OnVideoEvent("state", anim, false) end
   elseif cmd == "EMOTE" then
     local anim = tonumber(rest)
     if anim and call.state == "active" and M.OnVideoEvent then M:OnVideoEvent("emote", anim, false) end
@@ -794,6 +908,8 @@ function handlers.CHAT_MSG_ADDON(prefix, msg, channel, sender)
     M:OnAvatarChunk(s, msg:match("^%u+%s+(.+)$"))
   elseif cmd == "BUZZ" then
     M:ReceiveBuzz(s)
+  elseif cmd == "QI" then
+    M:OnQuestInfo(msg:match("^%u+%s+(.+)$"))
   else
     M:OnCallMessage(cmd, s, msg:match("^%u+%s+(.+)$"))
   end
@@ -809,6 +925,11 @@ function handlers.PARTY_INVITE_REQUEST(name)
 end
 
 function handlers.GROUP_ROSTER_UPDATE()
+  local ps = M.pendingShare
+  if ps and GetTime() - ps.t < 120 and (UnitInParty(ps.char) or UnitInRaid(ps.char)) then
+    M.pendingShare = nil
+    C_Timer.After(1, function() M:ShareQuest(ps.id, ps.char) end)
+  end
   local call = M.call
   if not call then return end
   if call.state == "connecting" and UnitInParty(call.partner) then
