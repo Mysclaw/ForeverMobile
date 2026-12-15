@@ -154,4 +154,6 @@ Write-Host '  - El Companion funciona oculto, arranca con Windows y se actualiza
 Write-Host '  - En el escritorio tienes la carpeta "Imagenes Forever Mobile" para tus imágenes propias.'
 Write-Host '  - Si tenías WoW abierto, ciérralo y ábrelo otra vez.'
 Write-Host ''
+Write-Host '  Forever Mobile es gratis. Si te gusta, invítame a un café: paypal.me/xMysclaw' -ForegroundColor Yellow
+Write-Host ''
 if (Test-Admin) { Read-Host '  Pulsa Intro para cerrar' }
