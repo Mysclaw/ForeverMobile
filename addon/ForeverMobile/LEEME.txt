@@ -1,0 +1,114 @@
+FOREVER MOBILE 0.21.0 (para WoW Forever)
+========================================
+
+INSTALAR
+- Con CurseForge (o WowUp): instala "Forever Mobile" y se actualiza solo.
+- A mano: copia la carpeta "ForeverMobile" dentro de _forever_\Interface\AddOns.
+Abre el juego, pulsa el botón del móvil (arriba a la derecha) o escribe /movil.
+
+FOTOS REALES: FOREVER MOBILE COMPANION (opcional, Windows)
+WoW no deja que un addon lea tus capturas ni se conecte a internet. Para ver tus capturas de
+verdad en la galería, usar imágenes propias y las fotos reales de LFL, instala el programa
+"Forever Mobile Companion" (búscalo en GitHub). Se instala una vez: arranca solo con Windows,
+funciona oculto y se actualiza solo. Sin él, todo lo demás del móvil funciona igual.
+
+QUÉ HACE
+- Mensajes: chats tipo WhatsApp con tus amigos (lista de amigos del juego y amigos de Battle.net).
+  Usa susurros normales, así que la otra persona NO necesita el addon para chatear contigo.
+  El historial se guarda entre sesiones.
+- Contactos: tus amigos, con su estado (en el juego / en Battle.net / desconectado).
+- Llamadas: pulsa "Llamar" y a tu amigo le suena el móvil. Si acepta, el addon os mete
+  en un grupo de dos y os une a la voz del grupo de Blizzard. Al colgar, salís del grupo.
+  Lo ideal es que LOS DOS tengáis el addon y el chat de voz activado
+  (Opciones > Audio > Chat de voz). Si tu amigo no lo tiene, el móvil te ofrece
+  "Llamar igual": le invita a grupo, le avisa por susurro y él entra en la voz con el
+  icono de auriculares.
+- Videollamadas: botón "Vídeo" en un chat (o "Cam" durante una llamada). Ves el personaje
+  de tu amigo en 3D: mueve la boca cuando habla y puede saludar, reír, aplaudir, bailar,
+  llorar o mandar un beso. Tú te ves en pequeño en la esquina. Si estáis lejos, se le ve
+  con su raza y su equipo (sin su cara exacta). WoW no permite usar la webcam.
+- Cámara: la pantalla del móvil se vuelve un visor transparente. Al disparar se oculta la
+  interfaz (se puede desactivar) y se hace una captura de verdad.
+- Galería: ves tus fotos de verdad dentro del móvil (necesita Forever Mobile Companion).
+
+CHAT DE VOZ
+- Ajustes > Chat de voz: elige micrófono y altavoces, volúmenes, micro abierto o pulsar para
+  hablar (con su tecla) y prueba el micro. "Configurar automáticamente" usa los dispositivos
+  predeterminados de Windows y lo deja listo.
+
+IDIOMAS
+- El móvil está en español, inglés, francés, alemán, ruso y chino. La primera vez que lo abres
+  eliges el idioma; luego se cambia en Ajustes > Idioma (al cambiarlo se recarga la interfaz).
+- Chino y ruso usan la fuente del juego con esas letras; si tu WoW está en otro idioma y no la
+  trae, alguna letra podría verse como un cuadrado.
+
+MÚSICA
+- App tipo Spotify con tres fuentes: Música de WoW (bandas sonoras del propio juego, sin
+  descargar nada), Alexander Nakarada (CC BY 4.0) y OpenGameArt (CC0).
+- Las 30 canciones de Nakarada y OpenGameArt vienen ya dentro del addon (carpeta "musica").
+- Usa el volumen de Música del juego. Al parar, vuelve la música normal de la zona.
+- "Volver a la música del juego" (o /movil musica) lo deja todo como antes: para la app, vacía la
+  cola y recupera el volumen y el ajuste de música que tenías.
+
+TECLA O
+- La tecla de Amigos (O) abre y cierra el móvil. La lista de amigos de siempre sigue en
+  Ajustes > Lista de amigos del juego, o con /movil amigos. Se puede desactivar en Ajustes.
+
+WoWAPOP (precios de la subasta)
+- Al abrir la casa de subastas se escanea entera (WoW lo permite cada 15 minutos) y se guarda el
+  precio más barato de cada objeto. Lo que mires al navegar por la subasta también se guarda.
+- "Mi bolsa": lo que vale cada objeto de tus bolsas y el total. "Buscar objeto": el último
+  precio visto de cualquier objeto, y hace cuánto. El precio sale también en los tooltips.
+
+WOWBANK
+- La primera vez creas un PIN de 4 a 8 dígitos. Luego ves tu banco personal, el de banda (si
+  tu versión lo tiene) y el de hermandad, con buscador. Mayús + clic en un objeto lo enlaza.
+- WoW solo deja leer el banco con el banco abierto: ábrelo una vez en un banquero (y el de
+  hermandad pasando por sus pestañas) y WoWBank lo guarda para verlo desde cualquier sitio.
+- El PIN es para que nadie mire tu banco en tu móvil, no es seguridad de verdad.
+  Si lo olvidas: /movil borrarpin.
+
+WHO?
+- Eliges clase (o todas), continente (Kalimdor a la izquierda, Reinos del Este a la derecha)
+  y zona, y buscas. Sale la lista con nivel, clase, zona y hermandad: "Escribir" abre el chat
+  y "Grupo" le invita. En Contactos también hay botón "Grupo".
+
+PERFIL Y FONDOS
+- Tu foto de perfil la ven tus amigos agregados que tengan el addon (en sus contactos, chats
+  y llamadas), en pixel art. Nadie más. Si la cambias, les llega la nueva sola.
+- Ajustes > Foto de perfil y Ajustes > Fondo de pantalla. Hay 7 fondos de colores y puedes
+  usar cualquiera de tus fotos o imágenes.
+- Para usar imágenes tuyas (no del juego): mételas en la carpeta "Imagenes Forever Mobile"
+  del escritorio (la crea el instalador) y pulsa "Revelar" en el móvil.
+
+FLECHAZO (conocer gente)
+- App "LFL": creas tu perfil (foto, frase y hasta 3 fotos), confirmas que tienes 18 años
+  o más y lo pones visible. Ves tarjetas de otros jugadores con el addon: "Paso" o "Me gusta".
+  Si os gustáis los dos, es un match y se os abre el chat.
+- Las fotos de los demás llegan en pixel art 64x64 con 64 colores (WoW no deja enviar imágenes
+  de verdad) y se van dibujando mientras llegan (unos 10-15 segundos por foto).
+- FOTOS REALES: si el addon tiene servidor (servidor.txt), los demás ven tus fotos de LFL
+  con calidad real y tú las suyas. Solo valen capturas hechas con la Cámara del móvil. El
+  Companion las sube y baja en segundo plano; las que estén descargadas al abrir WoW se ven
+  al momento. Tu perfil se sube al salir o recargar el juego.
+- En tu PC solo se guardan las fotos de tus matches y de gente que aún no has visto: al dar
+  a Paso, Me gusta (sin match), Bloquear o Denunciar, se borran.
+- Solo salen jugadores de tu facción con el addon y el perfil visible. Puedes bloquear a
+  cualquiera. Nadie sabe que le diste "me gusta" salvo que haya match.
+
+COMANDOS
+/movil          abrir o cerrar el móvil
+/movil foto     hacer una foto
+/movil colgar   colgar la llamada
+/movil reset    recolocar el móvil y el botón
+/movil borrarpin borrar el PIN de WoWBank
+/movil debug    ver en el chat los mensajes internos del addon (para buscar fallos)
+
+LÍMITES CONOCIDOS
+- Sin Forever Mobile Companion, las fotos no se pueden ver dentro del juego (solo el mapa).
+- Si recargas antes de que una foto esté revelada, puede que haga falta reiniciar WoW para verla.
+- Las fotos nuevas aparecen tras pulsar "Revelar" (recarga la interfaz), no al instante.
+- Con las restricciones de Midnight/Forever, en combate o en mazmorras los mensajes pueden
+  llegar ocultos para los addons: esos no se guardan en el chat del móvil.
+- Para llamar tienes que no estar en otro grupo (o estar ya en grupo con esa persona).
+- Sin ocultar la interfaz en combate: el juego no lo permite.
