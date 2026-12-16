@@ -110,11 +110,101 @@ function Install-AddonFiles($from, $to) {
   }
 }
 
+# ---------- Actualizaciones directas desde el código del repositorio (sin releases) ----------
+# update/manifest.json lista cada archivo del addon y del Companion con su huella SHA-256.
+# Solo se descargan los archivos que han cambiado, y todos se comprueban antes de instalar nada.
+function Get-RawUrl($path) {
+  $parts = $path -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }
+  return 'https://raw.githubusercontent.com/' + $script:updRepo + '/main/' + ($parts -join '/')
+}
+
+function Get-RepoManifest {
+  $u = (Get-RawUrl 'update/manifest.json') + '?t=' + [DateTime]::UtcNow.Ticks
+  return Invoke-RestMethod -Uri $u -Headers @{ 'User-Agent' = 'ForeverMobile-Companion' } -TimeoutSec 30
+}
+
+# Prepara en $stage una copia completa de una parte (addon o companion) con lo nuevo.
+# $prefix: 'addon/ForeverMobile/' o 'companion/'. $localDir: dónde está instalada ahora.
+function Build-Stage($manifest, $prefix, $localDir, $stage, [switch]$KeepFotos) {
+  $n = 0
+  foreach ($prop in $manifest.files.PSObject.Properties) {
+    $rp = [string]$prop.Name
+    if (-not $rp.StartsWith($prefix)) { continue }
+    $rel = $rp.Substring($prefix.Length)
+    if ($rel -match '\.\.' -or $rel -match '^[\\/]' -or $rel -match ':') { throw "ruta no válida en el manifiesto: $rel" }
+    $expected = [string]$prop.Value
+    if ($expected -notmatch '^[0-9a-f]{64}$') { throw "huella no válida para $rel" }
+    $relWin = $rel -replace '/', '\'
+    $dst = Join-Path $stage $relWin
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+    $local = if ($localDir) { Join-Path $localDir $relWin } else { $null }
+    if ($local -and (Test-Path $local)) {
+      if ($KeepFotos -and $relWin -like 'fotos\*') { Copy-Item $local $dst -Force; continue }
+      if ((Get-FileSha256 $local) -eq $expected) { Copy-Item $local $dst -Force; continue }
+    }
+    $old = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+    try { Invoke-WebRequest -Uri (Get-RawUrl $rp) -OutFile $dst -UseBasicParsing -Headers @{ 'User-Agent' = 'ForeverMobile-Companion' } -TimeoutSec 300 }
+    finally { $ProgressPreference = $old }
+    if ((Get-FileSha256 $dst) -ne $expected) { throw "la huella de $rel no coincide (GitHub aún no tiene la versión nueva en caché): se reintentará" }
+    $n++
+  }
+  return $n
+}
+
+function Update-AddonFromRepo($manifest, $addonDir) {
+  $tmp = Join-Path $env:TEMP ('fm_upd_' + [guid]::NewGuid().ToString('N'))
+  try {
+    $n = Build-Stage $manifest 'addon/ForeverMobile/' $addonDir $tmp -KeepFotos
+    if (-not (Test-Path (Join-Path $tmp 'ForeverMobile.toc'))) { throw 'el addon del repositorio está incompleto' }
+    Install-AddonFiles $tmp $addonDir
+    Write-CompLog ('Addon actualizado a ' + $manifest.addon + ' (' + $n + ' archivos nuevos)')
+  } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+function Update-CompanionFromRepo($manifest) {
+  $tmp = Join-Path $env:TEMP ('fm_upd_' + [guid]::NewGuid().ToString('N'))
+  try {
+    Build-Stage $manifest 'companion/' $compDir $tmp | Out-Null
+    if (-not (Test-Path (Join-Path $tmp 'Revelador.ps1')) -or -not (Test-Path (Join-Path $tmp 'version.txt'))) { throw 'el Companion del repositorio está incompleto' }
+    foreach ($f in (Get-ChildItem $tmp -File)) {
+      if ($f.Name -in @('config.json', 'companion.log')) { continue }
+      Copy-Item $f.FullName (Join-Path $compDir $f.Name) -Force
+    }
+    Write-CompLog ('Companion actualizado a ' + $manifest.companion)
+    return $true
+  } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
 # Se llama en cada vuelta del revelador. Devuelve $true si el Companion se actualizó (hay que reiniciarlo).
+# Primero mira el código del repositorio; si no puede, prueba con la última release publicada.
 function Step-Update($addonDir, [switch]$Force) {
   if (-not $script:updRepo -or $script:updRepo -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { return $false }
   if (-not $Force -and ((Get-Date) - $script:updLast) -lt $script:updEvery) { return $false }
   $script:updLast = Get-Date
+  $manifest = $null
+  try { $manifest = Get-RepoManifest } catch { Write-CompLog ('Sin manifiesto en el repositorio: ' + $_.Exception.Message) }
+  if ($manifest -and $manifest.files) {
+    try {
+      if ($addonDir -and (Test-AddonDir $addonDir) -and (Test-NewerVersion ([string]$manifest.addon) (Get-AddonVersion $addonDir))) {
+        if (Test-WoWRunning) {
+          $script:updLast = (Get-Date).AddHours(-6).AddMinutes(10)
+        } else {
+          Update-AddonFromRepo $manifest $addonDir
+        }
+      }
+      if (Test-NewerVersion ([string]$manifest.companion) $script:compVersion) {
+        return (Update-CompanionFromRepo $manifest)
+      }
+    } catch {
+      Write-CompLog ('Actualizando desde el repositorio: ' + $_.Exception.Message)
+      $script:updLast = (Get-Date).AddHours(-6).AddMinutes(15)   # se reintenta en 15 minutos
+    }
+    return $false
+  }
+  return (Step-UpdateRelease $addonDir)
+}
+
+function Step-UpdateRelease($addonDir) {
   try {
     $rel = Invoke-RestMethod -Uri ('https://api.github.com/repos/' + $script:updRepo + '/releases/latest') -Headers $script:updHeaders -TimeoutSec 30
     $ma = Get-Asset $rel 'manifest.json'

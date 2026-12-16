@@ -8,7 +8,8 @@ Crea en dist/:
   manifest.json                 -> versiones y huellas SHA-256 que comprueba el Companion
 
 Uso:  python tools/build.py
-Luego crea una Release en GitHub con la etiqueta vX.Y.Z y sube los 4 archivos de dist/.
+También escribe update/manifest.json: al subirlo a GitHub (git push), los Companion se actualizan solos.
+Las releases son opcionales.
 """
 import hashlib, json, os, re, zipfile
 
@@ -64,6 +65,18 @@ def main():
                 "sha256": {name: sha256(path) for name, path in out.items()}}
     with open(os.path.join(DIST, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2)
+    # manifiesto del repositorio: el Companion se actualiza leyendo el código directamente (sin releases)
+    files = {}
+    for base, prefix in ((ADDON, "addon/ForeverMobile/"), (COMP, "companion/")):
+        for root, _, fs in os.walk(base):
+            for f in sorted(fs):
+                if f in ("config.json", "companion.log"):
+                    continue
+                full = os.path.join(root, f)
+                files[prefix + os.path.relpath(full, base).replace(os.sep, "/")] = sha256(full)
+    os.makedirs(os.path.join(ROOT, "update"), exist_ok=True)
+    with open(os.path.join(ROOT, "update", "manifest.json"), "w", encoding="utf-8") as fh:
+        json.dump({"addon": av, "companion": cv, "files": files}, fh, indent=1, sort_keys=True)
     print("Addon", av, "· Companion", cv)
     for name, path in out.items():
         print(" ", name, os.path.getsize(path) // 1024, "KB")

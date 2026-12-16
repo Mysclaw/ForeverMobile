@@ -3,6 +3,8 @@
 $ErrorActionPreference = 'Stop'
 $src = Split-Path -Parent $MyInvocation.MyCommand.Path          # carpeta Companion del paquete
 $pkgAddon = Join-Path (Split-Path -Parent $src) 'ForeverMobile'  # addon que viene en el paquete (si viene)
+# descargado como ZIP desde la página de GitHub (Code > Download ZIP): el addon está en addon\ForeverMobile
+if (-not (Test-Path (Join-Path $pkgAddon 'ForeverMobile.toc'))) { $pkgAddon = Join-Path (Split-Path -Parent $src) 'addon\ForeverMobile' }
 $dst = Join-Path $env:LOCALAPPDATA 'ForeverMobile'               # aquí vive el Companion
 
 function Test-Admin {
