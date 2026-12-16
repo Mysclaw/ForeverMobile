@@ -4,21 +4,23 @@ local L = M.L
 local UI = { screens = {}, extra = {} }
 M.UI = UI
 UI.homeApps = {
-  { "Mensajes", "Interface\\Icons\\INV_Misc_Note_01", "chats" },
-  { "Contactos", "Interface\\Icons\\INV_Misc_GroupNeedMore", "contacts" },
+  { "Mensajes", "Interface\\Icons\\INV_Misc_Note_01", "chats", "correo" },
+  { "Contactos", "Interface\\Icons\\INV_Misc_GroupNeedMore", "contacts", "amigos" },
   { "Llamadas", "Interface\\Icons\\INV_Misc_PocketWatch_01", "recents" },
   { "Cámara", "Interface\\Icons\\INV_Misc_Spyglass_02", "camera" },
   { "Galería", "Interface\\Icons\\INV_Misc_Book_09", "gallery" },
-  { "Ajustes", "Interface\\Icons\\INV_Misc_Gear_01", "settings" },
+  { "Ajustes", "Interface\\Icons\\INV_Misc_Gear_01", "settings", "ajustes" },
 }
 
-local W, H = 300, 600            -- cuerpo del móvil
+local W, H = 356, 658            -- cuerpo del móvil (carcasa gnómica)
 local SW, SH = 276, 532          -- pantalla
 local TOPBAR = 20                -- barra de estado
 local HEADER = 38                -- cabecera de cada app
 local ROW_H = 56
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local MASK = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+local SKIN = "Interface\\AddOns\\ForeverMobile\\skin\\"
+local SCREEN_X, SCREEN_Y = 28.5, -61.8    -- hueco de la pantalla dentro de la carcasa
 local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 
 local DAYS = { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" }
@@ -163,7 +165,7 @@ local function Badge(parent, size)
   f:SetFrameLevel(parent:GetFrameLevel() + 5)
   local c = Circle(f, size)
   c:SetPoint("CENTER")
-  c:SetVertexColor(0.0, 0.66, 0.45)
+  c:SetVertexColor(0.78, 0.12, 0.10)
   f.circle = c
   f.text = Text(f, 10, 1, 1, 1, "CENTER")
   f.text:SetPoint("CENTER", 0, 0)
@@ -331,47 +333,66 @@ end
 ------------------------------------------------------------
 local function BuildHome()
   local scr = NewScreen("home")
-  scr.clock = Text(scr, 44, 1, 1, 1, "CENTER")
-  scr.clock:SetPoint("TOP", 0, -34)
-  scr.date = Text(scr, 13, 0.85, 0.85, 0.9, "CENTER")
-  scr.date:SetPoint("TOP", scr.clock, "BOTTOM", 0, -6)
+  scr.clock = Text(scr, 46, 0.98, 0.93, 0.80, "CENTER", "OUTLINE")
+  M:ApplyTitleFont(scr.clock, 46, "OUTLINE")
+  scr.clock:SetPoint("TOP", 0, -30)
+  scr.clock:SetShadowOffset(2, -2)
+  scr.date = Text(scr, 14, 0.98, 0.93, 0.80, "CENTER")
+  M:ApplyTitleFont(scr.date, 14, "")
+  scr.date:SetShadowOffset(1, -1)
+  scr.date:SetPoint("TOP", scr.clock, "BOTTOM", 0, -4)
 
-  local apps = UI.homeApps
-  local size = 50
-  local COLS = 4
+  -- Ajustes siempre al final
+  local apps, last = {}, nil
+  for _, app in ipairs(UI.homeApps) do
+    if app[3] == "settings" then last = app else apps[#apps + 1] = app end
+  end
+  if last then apps[#apps + 1] = last end
+  local size = 66
+  local COLS = 3
   local gap = (SW - COLS * size) / (COLS + 1)
   for i, app in ipairs(apps) do
     local col, row = (i - 1) % COLS, math.floor((i - 1) / COLS)
     local b = CreateFrame("Button", nil, scr)
-    b:SetSize(size, size + 18)
-    b:SetPoint("TOPLEFT", gap + col * (size + gap), -150 - row * 84)
-    local ic = b:CreateTexture(nil, "ARTWORK")
-    ic:SetSize(size, size)
-    ic:SetPoint("TOP")
-    ic:SetTexture(app[2])
-    ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    local m = b:CreateMaskTexture()
-    m:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    m:SetAllPoints(ic)
-    ic:AddMaskTexture(m)
+    b:SetSize(size, size + 16)
+    b:SetPoint("TOPLEFT", gap + col * (size + gap), -176 - row * 84)
+    local ic
+    if app[4] then
+      -- icono pintado a juego con la carcasa
+      ic = b:CreateTexture(nil, "ARTWORK")
+      ic:SetSize(size, size)
+      ic:SetPoint("TOP")
+      ic:SetTexture(SKIN .. "ic_" .. app[4])
+    else
+      -- icono de WoW dentro del mismo marco dorado
+      ic = b:CreateTexture(nil, "ARTWORK", nil, 2)
+      ic:SetSize(size, size)
+      ic:SetPoint("TOP")
+      ic:SetTexture(SKIN .. "ic_marco")
+      local art = b:CreateTexture(nil, "ARTWORK", nil, 1)
+      art:SetPoint("TOPLEFT", ic, "TOPLEFT", size * 7 / 128, -size * 15 / 128)
+      art:SetPoint("BOTTOMRIGHT", ic, "BOTTOMRIGHT", -size * 7 / 128, size * 15 / 128)
+      art:SetTexture(app[2])
+      art:SetTexCoord(0.08, 0.92, 0.12, 0.88)
+    end
     local hl = b:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetAllPoints(ic)
+    hl:SetPoint("TOPLEFT", ic, "TOPLEFT", 4, -8)
+    hl:SetPoint("BOTTOMRIGHT", ic, "BOTTOMRIGHT", -4, 8)
     hl:SetTexture(WHITE)
-    hl:SetVertexColor(1, 1, 1, 0.2)
-    hl:AddMaskTexture(m)
-    local lb = Text(b, 11, 1, 1, 1, "CENTER")
-    lb:SetPoint("TOP", ic, "BOTTOM", 0, -5)
+    hl:SetVertexColor(1, 0.9, 0.6, 0.18)
+    hl:SetBlendMode("ADD")
+    local lb = Text(b, 13, 0.98, 0.93, 0.80, "CENTER")
+    M:ApplyTitleFont(lb, 13, "")
+    lb:SetShadowOffset(1, -1)
+    lb:SetShadowColor(0, 0, 0, 1)
+    lb:SetPoint("TOP", ic, "BOTTOM", 0, 2)
     lb:SetText(L[app[1]])
     b:SetScript("OnClick", function() UI:Show(app[3]) end)
     if app[3] == "chats" then
       scr.badge = Badge(b, 20)
-      scr.badge:SetPoint("TOPRIGHT", ic, "TOPRIGHT", 4, 4)
+      scr.badge:SetPoint("CENTER", ic, "TOPRIGHT", -6, -8)
     end
   end
-
-  local foot = Text(scr, 10, 0.7, 0.7, 0.8, "CENTER")
-  foot:SetPoint("BOTTOM", 0, 14)
-  foot:SetText(L["Forever Mobile "] .. M.VERSION)
 
   function scr:Refresh()
     self.clock:SetText(date("%H:%M"))
@@ -1948,8 +1969,8 @@ local function BuildToast()
   t:SetPoint("TOP", 0, -100)
   t:SetFrameStrata("DIALOG")
   t:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-  t:SetBackdropColor(0.07, 0.08, 0.1, 0.95)
-  t:SetBackdropBorderColor(0.0, 0.55, 0.43, 1)
+  t:SetBackdropColor(0.04, 0.12, 0.15, 0.96)
+  t:SetBackdropBorderColor(0.85, 0.65, 0.22, 1)
   t.av = Avatar(t, 36)
   t.av:SetPoint("LEFT", 10, 0)
   t.title = Text(t, 12, 1, 1, 1)
@@ -2126,39 +2147,25 @@ function M:BuildUI()
   else
     p:SetPoint("RIGHT", UIParent, "RIGHT", -90, 0)
   end
-  p:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 3 })
-  p:SetBackdropColor(0.06, 0.06, 0.07, 1)
-  p:SetBackdropBorderColor(0.32, 0.33, 0.38, 1)
   p:Hide()
   tinsert(UISpecialFrames, "ForeverMobilePhone")
   UI.phone = p
 
-  -- detalles del cuerpo
-  local speaker = Tex(p, "ARTWORK", 0.22, 0.22, 0.25, 1)
-  speaker:SetSize(60, 5)
-  speaker:SetPoint("TOP", 0, -15)
-  local cam = Circle(p, 9)
-  cam:SetPoint("TOP", 46, -13)
-  cam:SetVertexColor(0.16, 0.17, 0.22)
-
-  local close = CreateFrame("Button", nil, p)
-  close:SetSize(22, 22)
-  close:SetPoint("TOPRIGHT", -6, -6)
-  local cx = Text(close, 13, 0.6, 0.6, 0.65, "CENTER")
-  cx:SetPoint("CENTER")
-  cx:SetText("x")
-  close:SetScript("OnClick", function() p:Hide() end)
-
-  local home = RoundButton(p, 24, 0.3, 0.3, 0.34)
-  home:SetPoint("BOTTOM", 0, 6)
-  local homeIn = Circle(home, 19, "ARTWORK")
-  homeIn:SetPoint("CENTER")
-  homeIn:SetVertexColor(0.08, 0.08, 0.1)
+  -- botón de inicio: el engranaje azul de la carcasa
+  local home = CreateFrame("Button", nil, p)
+  home:SetSize(38, 38)
+  home:SetPoint("CENTER", p, "BOTTOMLEFT", 171.3, 32.3)
+  local hglow = home:CreateTexture(nil, "HIGHLIGHT")
+  hglow:SetTexture(MASK)
+  hglow:SetAllPoints()
+  hglow:SetVertexColor(0.3, 1, 1, 0.35)
+  hglow:SetBlendMode("ADD")
   home:SetScript("OnClick", function() UI:Show(M.call and "call" or "home") end)
+  UI.homeButton = home
 
   -- pantalla
   local s = CreateFrame("Frame", nil, p)
-  s:SetPoint("TOPLEFT", 12, -34)
+  s:SetPoint("TOPLEFT", SCREEN_X, SCREEN_Y)
   s:SetSize(SW, SH)
   s:SetClipsChildren(true)
   UI.screen = s
@@ -2176,6 +2183,7 @@ function M:BuildUI()
   sb:SetFrameLevel(s:GetFrameLevel() + 20)
   local sbbg = Tex(sb, "BACKGROUND", 0, 0, 0, 0.35)
   sbbg:SetAllPoints()
+  sbbg:SetAlpha(0.4)
   UI.clock = Text(sb, 11, 1, 1, 1)
   UI.clock:SetPoint("LEFT", 8, 0)
   local carrier = Text(sb, 10, 1, 1, 1, "RIGHT")
@@ -2198,6 +2206,49 @@ function M:BuildUI()
     if a <= 0 then self:Hide() else self:SetAlpha(a) end
   end)
   UI.flash = flash
+
+  local skin = CreateFrame("Frame", nil, p)
+  skin:SetAllPoints()
+  skin:SetFrameLevel(s:GetFrameLevel() + 40)
+  local body = skin:CreateTexture(nil, "ARTWORK")
+  body:SetAllPoints()
+  body:SetTexture(SKIN .. "marco")
+  body:SetTexCoord(0, 1, 0, 947 / 1024)
+  UI.skin = skin
+  home:SetFrameLevel(skin:GetFrameLevel() + 2)
+
+  -- cerrar: el tornillo de arriba a la derecha
+  local close = CreateFrame("Button", nil, skin)
+  close:SetSize(24, 24)
+  close:SetPoint("CENTER", p, "TOPLEFT", 300, -59)
+  local cglow = close:CreateTexture(nil, "HIGHLIGHT")
+  cglow:SetTexture(MASK)
+  cglow:SetAllPoints()
+  cglow:SetVertexColor(1, 0.85, 0.4, 0.45)
+  cglow:SetBlendMode("ADD")
+  close:SetScript("OnClick", function() p:Hide() end)
+  close:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L["Cerrar"])
+    GameTooltip:Show()
+  end)
+  close:SetScript("OnLeave", GameTooltip_Hide)
+
+  -- la bola de la antena brilla si tienes mensajes sin leer
+  local orb = skin:CreateTexture(nil, "OVERLAY")
+  orb:SetTexture(MASK)
+  orb:SetSize(26, 26)
+  orb:SetPoint("CENTER", p, "TOPLEFT", 31, -10)
+  orb:SetVertexColor(0.3, 1, 1, 1)
+  orb:SetBlendMode("ADD")
+  orb:Hide()
+  local pulse = orb:CreateAnimationGroup()
+  pulse:SetLooping("BOUNCE")
+  local fa = pulse:CreateAnimation("Alpha")
+  fa:SetFromAlpha(0.15)
+  fa:SetToAlpha(0.9)
+  fa:SetDuration(0.8)
+  UI.orb, UI.orbPulse = orb, pulse
 
   BuildHome()
   BuildChats()
@@ -2228,7 +2279,6 @@ function UI:Show(name, arg)
   end
   UI.current, UI.currentArg = name, arg
   local camera = (name == "camera")
-  UI.phone:SetBackdropColor(0.06, 0.06, 0.07, camera and 0 or 1)
   UI.phone:EnableMouse(not camera)   -- en modo cámara puedes girar la cámara a través del visor
   UI.wallpaper:SetShown(not camera)
   scr:Show()
@@ -2240,6 +2290,10 @@ function UI:UpdateBadges()
   local n = M:TotalUnread()
   if UI.button then UI.button.badge:SetCount(n) end
   if UI.screens.home and UI.screens.home.badge then UI.screens.home.badge:SetCount(n) end
+  if UI.orb then
+    UI.orb:SetShown(n > 0)
+    if n > 0 then UI.orbPulse:Play() else UI.orbPulse:Stop() end
+  end
 end
 
 ------------------------------------------------------------

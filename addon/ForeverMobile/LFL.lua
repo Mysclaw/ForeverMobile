@@ -11,7 +11,7 @@ local CHUNK = 230
 local fl = { profiles = {}, queue = {}, rx = {} }
 M.fl = fl
 
-table.insert(UI.homeApps, { "LFL", "Interface\\Icons\\INV_ValentinesCandy", "flechazo" })
+table.insert(UI.homeApps, { "LFL", "Interface\\Icons\\INV_ValentinesCandy", "flechazo", "taberna" })
 
 ------------------------------------------------------------
 -- Datos guardados

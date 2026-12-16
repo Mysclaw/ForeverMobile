@@ -88,3 +88,11 @@ function M:ApplyFont(fs, size, flags)
   end
   fs:SetFont(BASE, size, flags)
 end
+
+-- letra de títulos con estilo WoW (Morpheus); ruso y chino usan la normal porque Morpheus no trae esas letras
+local TITLE = "Fonts\\MORPHEUS.TTF"
+function M:ApplyTitleFont(fs, size, flags)
+  if M.lang == "ru" or M.lang == "zh" or not fs:SetFont(TITLE, size or 12, flags or "") then
+    M:ApplyFont(fs, size, flags)
+  end
+end

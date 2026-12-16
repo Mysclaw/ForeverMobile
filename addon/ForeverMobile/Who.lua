@@ -3,7 +3,7 @@ local ADDON, M = ...
 local L = M.L
 local UI = M.UI
 
-table.insert(UI.homeApps, { "Who?", "Interface\\Icons\\INV_Misc_QuestionMark", "who" })
+table.insert(UI.homeApps, { "Who?", "Interface\\Icons\\INV_Misc_QuestionMark", "who", "mapa" })
 
 local who = { class = nil, zone = nil, cont = 1, results = {}, searching = false }
 M.who = who

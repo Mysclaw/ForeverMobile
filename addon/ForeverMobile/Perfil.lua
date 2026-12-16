@@ -247,6 +247,7 @@ end
 -- Fondos de pantalla
 ------------------------------------------------------------
 M.WALLPAPERS = {
+  { key = "dalaran", name = "Dalaran", tex = "Interface\\AddOns\\ForeverMobile\\skin\\fondo", h = 987 / 1024 },
   { key = "noche",  name = "Noche",  a = { 0.04, 0.12, 0.20 }, b = { 0.16, 0.08, 0.24 } },
   { key = "bosque", name = "Bosque", a = { 0.02, 0.10, 0.05 }, b = { 0.10, 0.30, 0.14 } },
   { key = "fuego",  name = "Fuego",  a = { 0.15, 0.02, 0.02 }, b = { 0.55, 0.22, 0.05 } },
@@ -257,6 +258,14 @@ M.WALLPAPERS = {
 }
 
 local function PaintPreset(tex, w)
+  if w.tex then
+    tex:SetTexture(w.tex)
+    tex:SetTexCoord(0, 1, 0, w.h or 1)
+    tex:SetVertexColor(1, 1, 1, 1)
+    tex:SetGradient("VERTICAL", CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 1))
+    return
+  end
+  tex:SetTexCoord(0, 1, 0, 1)
   tex:SetTexture(UI.H.WHITE)
   tex:SetGradient("VERTICAL", CreateColor(w.a[1], w.a[2], w.a[3], 1), CreateColor(w.b[1], w.b[2], w.b[3], 1))
 end
@@ -269,9 +278,15 @@ end
 function M:ApplyWallpaper()
   local wp = UI.wallpaper
   if not wp then return end
+  -- 0.23: la carcasa nueva trae el fondo de Dalaran; los fondos de color antiguos pasan a él una vez
+  if not M.db.skinV then
+    M.db.skinV = 1
+    if type(M.db.wallpaper) ~= "string" or M.db.wallpaper:sub(1, 4) ~= "img:" then M.db.wallpaper = "dalaran" end
+  end
   local w = M.db.wallpaper
   if type(w) == "string" and w:sub(1, 4) == "img:" and M.imageById[w:sub(5)] then
     wp:SetTexture(M:ImagePath(w:sub(5), "v"))
+    wp:SetTexCoord(0, 1, 0, 1)
     -- un poco más oscuro abajo para que se lean los textos
     wp:SetGradient("VERTICAL", CreateColor(0.55, 0.55, 0.55, 1), CreateColor(0.85, 0.85, 0.85, 1))
   else
@@ -283,6 +298,7 @@ function M:SetWallpaperThumb(tex)
   local w = M.db.wallpaper
   if type(w) == "string" and w:sub(1, 4) == "img:" and M.imageById[w:sub(5)] then
     tex:SetTexture(M:ImagePath(w:sub(5), "a"))
+    tex:SetTexCoord(0, 1, 0, 1)
     tex:SetVertexColor(1, 1, 1)
   else
     PaintPreset(tex, PresetByKey(w))
