@@ -69,24 +69,32 @@ function M:FormatDate(dayName, day, monthName, month)
 end
 
 ------------------------------------------------------------
--- Fuentes: si eliges ruso o chino y tu WoW está en otro idioma, usamos la fuente del juego
--- que tiene esas letras (si no existe en tu cliente, se queda la normal)
+-- Fuentes: si eliges ruso o chino y tu WoW está en otro idioma, la letra normal del juego no
+-- trae esas letras. El addon lleva las suyas (fuentes\cirilico.ttf y fuentes\chino.ttf).
 ------------------------------------------------------------
 local BASE = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
-local CYR = "Fonts\\FRIZQT___CYR.TTF"
-local ZH = "Fonts\\ARKai_T.ttf"
+local OWN = "Interface\\AddOns\\ForeverMobile\\fuentes\\"
+local FONTS = {
+  ru = { OWN .. "cirilico.ttf", "Fonts\\FRIZQT___CYR.TTF" },
+  zh = { OWN .. "chino.ttf", "Fonts\\ARKai_T.ttf" },
+}
+local NATIVE = { ru = { ruRU = true }, zh = { zhCN = true, zhTW = true } }
 
-function M:ApplyFont(fs, size, flags)
+-- pone en fs la letra que sabe escribir el idioma lang (por defecto, el elegido)
+function M:SetLangFont(fs, lang, size, flags)
   size, flags = size or 12, flags or ""
   local loc = GetLocale and GetLocale() or ""
-  local path = BASE
-  if M.lang == "ru" and loc ~= "ruRU" then path = CYR
-  elseif M.lang == "zh" and loc ~= "zhCN" and loc ~= "zhTW" then path = ZH end
-  if path ~= BASE then
-    local ok = fs:SetFont(path, size, flags)
-    if ok then return end
+  local list = FONTS[lang]
+  if list and not (NATIVE[lang] and NATIVE[lang][loc]) then
+    for _, path in ipairs(list) do
+      if fs:SetFont(path, size, flags) then return end
+    end
   end
   fs:SetFont(BASE, size, flags)
+end
+
+function M:ApplyFont(fs, size, flags)
+  M:SetLangFont(fs, M.lang, size, flags)
 end
 
 -- letra de títulos con estilo WoW (Morpheus); ruso y chino usan la normal porque Morpheus no trae esas letras

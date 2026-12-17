@@ -30,6 +30,7 @@ local function BuildLang()
     r.code:SetText(e[1]:upper())
     r.name = H.Text(r, 15, 1, 1, 1)
     r.name:SetPoint("LEFT", 48, 0)
+    M:SetLangFont(r.name, e[1], 15, "")   -- "Русский" y "中文" se ven aunque tu WoW esté en español
     r.name:SetText(e[2])
     r.check = H.Text(r, 16, 0.3, 0.9, 0.6, "RIGHT")
     r.check:SetPoint("RIGHT", -14, 0)
