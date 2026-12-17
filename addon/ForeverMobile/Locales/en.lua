@@ -439,4 +439,8 @@ M.T.en = {
   ["Música libre: "] = "Free music: ",
   ["Sin añadir: mira arriba cómo"] = "Not added: see above how",
   ["las de Nakarada se añaden a mano (entra en su álbum para ver cómo). Las nuevas se oyen tras reiniciar WoW."] = "Nakarada songs are added by hand (open his album to see how). New songs play after restarting WoW.",
+  -- LFL: ver perfiles de tus matches
+  ["Perfil de LFL"] = "LFL profile",
+  ["Su foto se cargará cuando esté conectado."] = "Their photo will load when they are online.",
+  ["Aún no tenemos su perfil guardado. Aparecerá cuando coincidáis conectados."] = "We don't have their profile saved yet. It will appear when you're both online.",
 }

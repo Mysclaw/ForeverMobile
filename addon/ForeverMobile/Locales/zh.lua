@@ -439,4 +439,8 @@ M.T.zh = {
   ["Música libre: "] = "免费音乐：",
   ["Sin añadir: mira arriba cómo"] = "未添加：见上方说明",
   ["las de Nakarada se añaden a mano (entra en su álbum para ver cómo). Las nuevas se oyen tras reiniciar WoW."] = "Nakarada 的歌曲需要手动添加（打开他的专辑查看方法）。新歌在重启魔兽世界后才能播放。",
+  -- LFL: ver perfiles de tus matches
+  ["Perfil de LFL"] = "LFL 资料",
+  ["Su foto se cargará cuando esté conectado."] = "对方上线后会加载照片。",
+  ["Aún no tenemos su perfil guardado. Aparecerá cuando coincidáis conectados."] = "还没有保存对方的资料。你们同时在线时就会出现。",
 }

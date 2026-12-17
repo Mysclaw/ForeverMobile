@@ -439,4 +439,8 @@ M.T.fr = {
   ["Música libre: "] = "Musique libre : ",
   ["Sin añadir: mira arriba cómo"] = "Non ajoutée : regarde plus haut comment",
   ["las de Nakarada se añaden a mano (entra en su álbum para ver cómo). Las nuevas se oyen tras reiniciar WoW."] = "Les chansons de Nakarada s'ajoutent à la main (ouvre son album pour voir comment). Les nouvelles s'entendent après avoir redémarré WoW.",
+  -- LFL: ver perfiles de tus matches
+  ["Perfil de LFL"] = "Profil LFL",
+  ["Su foto se cargará cuando esté conectado."] = "Sa photo se chargera quand il ou elle sera connecté(e).",
+  ["Aún no tenemos su perfil guardado. Aparecerá cuando coincidáis conectados."] = "Nous n'avons pas encore son profil. Il apparaîtra quand vous serez connectés en même temps.",
 }

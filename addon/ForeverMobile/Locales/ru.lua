@@ -439,4 +439,8 @@ M.T.ru = {
   ["Música libre: "] = "Свободная музыка: ",
   ["Sin añadir: mira arriba cómo"] = "Не добавлена: смотри выше как",
   ["las de Nakarada se añaden a mano (entra en su álbum para ver cómo). Las nuevas se oyen tras reiniciar WoW."] = "Песни Nakarada добавляются вручную (открой его альбом, чтобы узнать как). Новые песни слышны после перезапуска WoW.",
+  -- LFL: ver perfiles de tus matches
+  ["Perfil de LFL"] = "Профиль LFL",
+  ["Su foto se cargará cuando esté conectado."] = "Фото загрузится, когда игрок будет в сети.",
+  ["Aún no tenemos su perfil guardado. Aparecerá cuando coincidáis conectados."] = "Профиль ещё не сохранён. Он появится, когда вы оба будете в сети.",
 }

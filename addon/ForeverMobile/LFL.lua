@@ -26,7 +26,41 @@ local function FDB()
   d.blocked = d.blocked or {}
   d.reports = d.reports or {}   -- denuncias pendientes de enviar (las envía el revelador)
   d.tokens = d.tokens or {}     -- código de LFL de cada jugador (para sus fotos reales)
+  d.mprof = d.mprof or {}       -- copia del perfil de tus matches, para verlo aunque no estén conectados
   return d
+end
+
+-- guarda (o actualiza) la copia del perfil de un match
+local function SaveMatchProfile(name)
+  local d = FDB()
+  if not d.matches[name] then return end
+  local pr = fl.profiles[name]
+  if not pr then return end
+  local mp = d.mprof[name] or { px = {} }
+  mp.av, mp.n, mp.bio, mp.token = pr.av, pr.n, pr.bio, pr.token or mp.token
+  mp.px = mp.px or {}
+  for i, v in pairs(pr.px or {}) do
+    if type(v) == "string" then mp.px[i] = v end
+  end
+  d.mprof[name] = mp
+end
+
+-- perfil de alguien con quien hiciste match: el que está en línea o, si no, la copia guardada
+function M:FlMatchProfile(name)
+  local d = FDB()
+  local live, saved = fl.profiles[name], d.mprof[name]
+  if live then
+    if saved and saved.px then
+      for i, v in pairs(saved.px) do
+        if live.px[i] == nil then live.px[i] = v end
+      end
+    end
+    return live, true
+  end
+  if not saved then return nil end
+  saved.token = saved.token or d.tokens[name]
+  saved.px = saved.px or {}
+  return saved, false
 end
 
 local function Published()
@@ -143,6 +177,7 @@ local function Match(name)
   local d = FDB()
   if M:IsMe(name) or d.matches[name] then return end
   d.matches[name] = time()
+  SaveMatchProfile(name)
   local key = M:KeyForChar(name)
   M:AddEvent(key, name, false, "match")
   pcall(PlaySound, 888, "Master")
@@ -194,6 +229,7 @@ function M:FlBlock(name)
   local d = FDB()
   d.blocked[name] = true
   d.nopes[name] = time()
+  d.mprof[name] = nil
   fl.profiles[name] = nil
   M:Toast(name .. L[" bloqueado en LFL"])
   Changed("queue")
@@ -230,6 +266,7 @@ function M:OnLFL(cmd, sender, rest, channel)
     if pr.token and mine and pr.token == mine then return end   -- soy yo con otro personaje
     if pr.token then d.tokens[sender] = pr.token end
     fl.profiles[sender] = pr
+    SaveMatchProfile(sender)
     local nope = d.nopes[sender]
     local fresh = not (d.likes[sender] or d.matches[sender] or (nope and time() - nope < NOPE_DAYS * 86400))
     if fresh and not pr.queued then
@@ -263,6 +300,7 @@ function M:OnLFL(cmd, sender, rest, channel)
     if buf.got == total then
       pr.px[idx] = table.concat(buf.parts)
       if pr.partial then pr.partial[idx] = nil end
+      SaveMatchProfile(sender)
       fl.rx[bufKey] = nil
       Changed("photo", sender, idx)
     else
@@ -313,13 +351,25 @@ local function BuildLFL()
   local H = UI.H
   local SW = H.SW
   local scr = H.NewScreen("flechazo", true)
-  local h = H.Header(scr, "LFL", "home")
+  local h = H.Header(scr, "LFL", function() UI:Show(scr.viewName and "flmatches" or "home") end)
+  scr.header = h
   local prof = H.Button(h, 50, 26, L["Perfil"], 0.55, 0.12, 0.32, 10)
   prof:SetPoint("RIGHT", -6, 0)
   prof:SetScript("OnClick", function() UI:Show("flprofile") end)
   local mat = H.Button(h, 60, 26, L["Matches"], 0.55, 0.12, 0.32, 10)
   mat:SetPoint("RIGHT", prof, "LEFT", -3, 0)
   mat:SetScript("OnClick", function() UI:Show("flmatches") end)
+  scr.topButtons = { prof, mat }
+
+  -- a quién se enseña: el perfil de un match que abriste, o el siguiente para deslizar
+  function scr:Target()
+    if self.viewName then
+      local pr, online = M:FlMatchProfile(self.viewName)
+      return self.viewName, pr, online
+    end
+    local n, pr = M:FlCurrent()
+    return n, pr, true
+  end
 
   -- sin perfil todavía
   local intro = CreateFrame("Frame", nil, scr)
@@ -379,7 +429,7 @@ local function BuildLFL()
     tap:SetPoint(side < 0 and "TOPLEFT" or "TOPRIGHT", scr.photo, side < 0 and "TOPLEFT" or "TOPRIGHT")
     tap:SetFrameLevel(scr.photo:GetFrameLevel() + 5)
     tap:SetScript("OnClick", function()
-      local name, pr = M:FlCurrent()
+      local name, pr = scr:Target()
       if not pr then return end
       local list = PhotoList(pr)
       if #list == 0 then return end
@@ -407,18 +457,32 @@ local function BuildLFL()
     local name = M:FlCurrent()
     if name then M:FlLike(name) end
   end)
+  -- viendo un match: en vez de "paso / me gusta", escribirle
+  scr.write = H.Button(card, 150, 32, L["Escribir"], 0.55, 0.12, 0.32, 12)
+  scr.write:SetPoint("BOTTOM", 0, 40)
+  scr.write:SetScript("OnClick", function()
+    if scr.viewName then UI:Show("chat", M:KeyForChar(scr.viewName)) end
+  end)
+  scr.write:Hide()
+
   local block = H.Button(card, 70, 20, L["Bloquear"], 0, 0, 0, 9)
   block.bg:SetColorTexture(0, 0, 0, 0)
   block.text:SetTextColor(0.7, 0.5, 0.5)
   block:SetPoint("BOTTOM", -42, 4)
   block:SetScript("OnClick", function()
-    local name = M:FlCurrent()
-    if name then M:FlBlock(name) end
+    local name = scr:Target()
+    if name then
+      M:FlBlock(name)
+      if scr.viewName then UI:Show("flmatches") end
+    end
   end)
   scr.blockBtn = block
   local report = H.ConfirmButton(card, 76, 20, L["Denunciar"], 0, 0, 0, function()
-    local name = M:FlCurrent()
-    if name then M:FlReport(name) end
+    local name = scr:Target()
+    if name then
+      M:FlReport(name)
+      if scr.viewName then UI:Show("flmatches") end
+    end
   end)
   report.bg:SetColorTexture(0, 0, 0, 0)
   report.text:SetTextColor(0.85, 0.45, 0.45)
@@ -476,13 +540,20 @@ local function BuildLFL()
         else
           self.loading:SetText(L["Cargando foto..."])
         end
-        M:FlRequestPhoto(name, idx)
+        if fl.profiles[name] then
+          M:FlRequestPhoto(name, idx)
+        else
+          self.loading:SetText(L["Su foto se cargará cuando esté conectado."])
+        end
       end
     end
   end
 
-  function scr:OnOpen()
-    M:FlSearch()
+  function scr:OnOpen(arg)
+    self.viewName = type(arg) == "table" and arg.view or nil
+    self.header.title:SetText(self.viewName and L["Perfil de LFL"] or "LFL")
+    for _, b in ipairs(self.topButtons) do b:SetShown(not self.viewName) end
+    if not self.viewName then M:FlSearch() end
   end
 
   function scr:Refresh()
@@ -490,11 +561,18 @@ local function BuildLFL()
     self.intro:SetShown(not pub)
     self.card:SetShown(pub and true or false)
     if not pub then return end
-    local name, pr = M:FlCurrent()
-    local has = name ~= nil
-    for _, w in ipairs({ self.photo, self.name, self.bio, self.nope, self.like, self.blockBtn, self.reportBtn, self.dots }) do w:SetShown(has) end
+    local name, pr = self:Target()
+    local has = name ~= nil and pr ~= nil
+    local view = self.viewName ~= nil
+    for _, w in ipairs({ self.photo, self.name, self.bio, self.blockBtn, self.reportBtn, self.dots }) do w:SetShown(has) end
+    self.nope:SetShown(has and not view)
+    self.like:SetShown(has and not view)
+    self.write:SetShown(has and view)
     self.empty:SetShown(not has)
-    self.search:SetShown(not has)
+    self.empty:SetText(view and L["Aún no tenemos su perfil guardado. Aparecerá cuando coincidáis conectados."]
+      or (L["No hay nadie nuevo por aquí ahora mismo.\n\nSolo salen jugadores de tu facción que tengan "] ..
+        L["Forever Mobile y su perfil visible. Vuelve a buscar en un rato."]))
+    self.search:SetShown(not has and not view)
     if not has then
       self.big:Hide(); self.loading:SetText(""); self.photo:Clear(); self.realF:Hide()
       self.shownName = nil
@@ -505,7 +583,7 @@ local function BuildLFL()
       self.pi = 1
     end
     self.name:SetText(name)
-    self.bio:SetText(pr.bio ~= "" and pr.bio or L["|cff888888(Sin descripción)|r"])
+    self.bio:SetText((pr.bio and pr.bio ~= "") and pr.bio or L["|cff888888(Sin descripción)|r"])
     self:ShowPhoto(name, pr)
   end
 end
@@ -688,9 +766,12 @@ local function BuildMatches()
         r.av:Set(m.name)
       end
       r.title:SetText(m.name)
-      r.sub:SetText(L["Match el "] .. date("%d/%m/%Y", m.t))
+      local mp = FDB().mprof[m.name]
+      local bio = mp and mp.bio ~= "" and mp.bio or nil
+      if bio and #bio > 34 then bio = bio:sub(1, 32):gsub("[\192-\255][\128-\191]*$", "") .. "..." end
+      r.sub:SetText(bio or (L["Match el "] .. date("%d/%m/%Y", m.t)))
       local key = M:KeyForChar(m.name)
-      r:SetScript("OnClick", function() UI:Show("chat", key) end)
+      r:SetScript("OnClick", function() UI:Show("flechazo", { view = m.name }) end)
       r.go:SetScript("OnClick", function() UI:Show("chat", key) end)
       r:Show()
     end
@@ -706,8 +787,8 @@ function M:OnLFLChanged(kind, name, extra)
   if cur == "flechazo" then
     local scr = UI.screens.flechazo
     if kind == "photo" then
-      local current = M:FlCurrent()
-      if current == name then scr:ShowPhoto(name, fl.profiles[name]) end
+      local current, pr = scr:Target()
+      if current == name and pr then scr:ShowPhoto(name, pr) end
     else
       scr:Refresh()
     end

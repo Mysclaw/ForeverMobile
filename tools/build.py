@@ -42,7 +42,20 @@ def sha256(path):
             h.update(chunk)
     return h.hexdigest()
 
+def check_chinese_font():
+    """La letra china del addon solo lleva los caracteres usados: si falta alguno, hay que regenerarla."""
+    try:
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        return
+    cmap = TTFont(os.path.join(ADDON, "fuentes", "chino.ttf")).getBestCmap()
+    txt = open(os.path.join(ADDON, "Locales", "zh.lua"), encoding="utf-8").read()
+    missing = sorted(set(c for c in txt if ord(c) > 0x2e80 and ord(c) not in cmap))
+    if missing:
+        raise SystemExit("Faltan caracteres en fuentes/chino.ttf: ejecuta python tools/fuentes.py (" + "".join(missing[:20]) + ")")
+
 def main():
+    check_chinese_font()
     os.makedirs(DIST, exist_ok=True)
     av = addon_version()
     cv = open(os.path.join(COMP, "version.txt"), encoding="utf-8").read().strip()

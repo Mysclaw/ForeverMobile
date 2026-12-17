@@ -439,4 +439,8 @@ M.T.de = {
   ["Música libre: "] = "Freie Musik: ",
   ["Sin añadir: mira arriba cómo"] = "Nicht hinzugefügt: siehe oben, wie",
   ["las de Nakarada se añaden a mano (entra en su álbum para ver cómo). Las nuevas se oyen tras reiniciar WoW."] = "Nakaradas Lieder fügst du von Hand hinzu (öffne sein Album, um zu sehen wie). Neue Lieder hörst du nach einem Neustart von WoW.",
+  -- LFL: ver perfiles de tus matches
+  ["Perfil de LFL"] = "LFL-Profil",
+  ["Su foto se cargará cuando esté conectado."] = "Das Foto lädt, sobald die Person online ist.",
+  ["Aún no tenemos su perfil guardado. Aparecerá cuando coincidáis conectados."] = "Das Profil ist noch nicht gespeichert. Es erscheint, wenn ihr beide gleichzeitig online seid.",
 }
