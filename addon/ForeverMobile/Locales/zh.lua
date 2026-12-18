@@ -529,4 +529,6 @@ M.T.zh = {
   ["Sí"] = "是",
   ["Escapa de la ciudad gnoma en primera persona"] = "以第一人称逃出侏儒城市",
   ["Gnomeregan"] = "诺莫瑞根",
+  ["No te quedan llaves para lanzar: pulsa 1 para golpear"] = "没有可投掷的扳手了：按 1 近战攻击",
+  ["+6 llaves para lanzar"] = "+6 把投掷扳手",
 }

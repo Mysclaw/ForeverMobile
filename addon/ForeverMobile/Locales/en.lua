@@ -528,4 +528,6 @@ M.T.en = {
   ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio disparar · F usar · 1/2 arma · P pausa"] = "W/S move · A/D strafe · Q/E or arrows turn · space fire · F use · 1/2 weapon · P pause",
   ["Sí"] = "Yes",
   ["Escapa de la ciudad gnoma en primera persona"] = "Escape the gnome city in first person",
+  ["No te quedan llaves para lanzar: pulsa 1 para golpear"] = "No wrenches left to throw: press 1 to hit",
+  ["+6 llaves para lanzar"] = "+6 wrenches to throw",
 }

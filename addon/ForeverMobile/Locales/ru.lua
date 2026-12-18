@@ -529,4 +529,6 @@ M.T.ru = {
   ["Sí"] = "Да",
   ["Escapa de la ciudad gnoma en primera persona"] = "Сбеги из города гномов от первого лица",
   ["Gnomeregan"] = "Гномреган",
+  ["No te quedan llaves para lanzar: pulsa 1 para golpear"] = "Ключей для броска нет: нажми 1, чтобы бить",
+  ["+6 llaves para lanzar"] = "+6 ключей для броска",
 }

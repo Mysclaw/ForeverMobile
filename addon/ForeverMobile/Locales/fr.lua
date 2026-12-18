@@ -528,4 +528,6 @@ M.T.fr = {
   ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio disparar · F usar · 1/2 arma · P pausa"] = "W/S avancer · A/D de côté · Q/E ou flèches tourner · espace tirer · F utiliser · 1/2 arme · P pause",
   ["Sí"] = "Oui",
   ["Escapa de la ciudad gnoma en primera persona"] = "Échappe-toi de la ville gnome en vue subjective",
+  ["No te quedan llaves para lanzar: pulsa 1 para golpear"] = "Plus de clés à lancer : appuie sur 1 pour frapper",
+  ["+6 llaves para lanzar"] = "+6 clés à lancer",
 }

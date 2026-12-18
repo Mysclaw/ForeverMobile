@@ -118,6 +118,7 @@ local function LoadLevel(n)
   local lv = LEVELS[n]
   G.level, G.grid, G.things, G.enemies = n, {}, {}, {}
   G.key, G.msg, G.msgT = false, L[lv.name], 2.5
+  G.shots = {}
   for y, row in ipairs(lv.map) do
     G.grid[y] = {}
     for x = 1, #row do
@@ -142,7 +143,7 @@ local function LoadLevel(n)
 end
 
 local function NewGame()
-  G.hp, G.ammo, G.weapon = 100, 12, 1
+  G.hp, G.ammo, G.weapon = 100, 10, 2
   G.time, G.over, G.won, G.paused = 0, false, false, false
   G.cd, G.fireT, G.flash, G.bob = 0, 0, 0, 0
   LoadLevel(1)
@@ -268,7 +269,7 @@ end
 local function Shoot()
   if G.over or G.cd > 0 then return end
   if G.weapon == 2 and G.ammo <= 0 then
-    Say(L["Sin munición: cambia a la llave inglesa"], 1.5)
+    Say(L["No te quedan llaves para lanzar: pulsa 1 para golpear"], 1.5)
     G.cd = 0.4
     return
   end
@@ -279,14 +280,34 @@ local function Shoot()
     local e = Target(G.ang, 1.35)
     if e then Damage(e, 34 + math.random(0, 10)) end
   else
-    -- trabuco: 7 perdigones en abanico; de cerca hace mucho daño, de lejos poco
-    G.cd = 0.75
-    G.fireT = 0.2
+    -- mano: lanza una llave inglesa que vuela girando
+    G.cd = 0.5
+    G.fireT = 0.25
     G.ammo = G.ammo - 1
-    for k = -3, 3 do
-      local e, d = Target(G.ang + k * 0.035 + (math.random() - 0.5) * 0.02, 14)
-      if e then Damage(e, math.floor(15 * math.max(0.3, 1 - d / 9))) end
+    G.shots[#G.shots + 1] = { x = G.px + math.cos(G.ang) * 0.3, y = G.py + math.sin(G.ang) * 0.3,
+      dx = math.cos(G.ang), dy = math.sin(G.ang), t = 0, shot = true }
+  end
+end
+
+-- llaves en el aire: avanzan, chocan con paredes o enemigos
+local function UpdateShots(dt)
+  for i = #G.shots, 1, -1 do
+    local sh = G.shots[i]
+    local hit = false
+    for _ = 1, 3 do                      -- en pasos cortos para no atravesar a nadie
+      sh.x, sh.y = sh.x + sh.dx * 9 * dt / 3, sh.y + sh.dy * 9 * dt / 3
+      if Solid(sh.x, sh.y) or SolidThing(sh.x, sh.y) then hit = true break end
+      for _, e in ipairs(G.enemies) do
+        if e.state ~= "dead" and math.abs(e.x - sh.x) < 0.35 and math.abs(e.y - sh.y) < 0.35 then
+          Damage(e, 38 + math.random(0, 12))
+          hit = true
+          break
+        end
+      end
+      if hit then break end
     end
+    sh.t = sh.t + dt
+    if hit or sh.t > 2.5 then table.remove(G.shots, i) end
   end
 end
 
@@ -328,7 +349,7 @@ local function PickUp()
       if s.kind == "h" then
         if G.hp >= 100 then take = false else G.hp = math.min(100, G.hp + 25); Say(L["+25 de salud"], 1.2) end
       elseif s.kind == "a" then
-        G.ammo = G.ammo + 8; Say(L["+8 de munición"], 1.2)
+        G.ammo = G.ammo + 6; Say(L["+6 llaves para lanzar"], 1.2)
       elseif s.kind == "k" then
         G.key = true; Say(L["¡Llave! Busca la puerta verde de salida"], 2)
       end
@@ -358,6 +379,7 @@ local function Step(dt)
   end
   if h.fire then Shoot() end
   PickUp()
+  UpdateShots(dt)
   UpdateEnemies(dt)
 end
 
@@ -527,6 +549,7 @@ local function BuildGnome()
     wipe(order)
     for _, e in ipairs(G.enemies) do order[#order + 1] = e end
     for _, s in ipairs(G.things) do order[#order + 1] = s end
+    for _, s in ipairs(G.shots) do order[#order + 1] = s end
     for _, o in ipairs(order) do
       local dx, dy = o.x - G.px, o.y - G.py
       o.d = math.sqrt(dx * dx + dy * dy)
@@ -540,8 +563,9 @@ local function BuildGnome()
         local pd = o.d * math.cos(o.rel)
         if pd > 0.1 then
           local sx = (0.5 + math.tan(o.rel) / PLANE / 2) * VIEW_W
-          local size = VIEW_H / pd * (o.def and 0.95 or 0.7)
+          local size = VIEW_H / pd * (o.def and 0.95 or (o.shot and 0.3 or 0.7))
           local floorY = VIEW_H / 2 + (VIEW_H / pd) / 2
+          if o.shot then floorY = VIEW_H / 2 + size * 0.7 end      -- vuela a la altura de los ojos
           local x0, x1 = sx - size / 2, sx + size / 2
           -- recorte por paredes: primera y última tira visibles
           local c0, c1 = math.max(1, math.floor(x0 / COLW) + 1), math.min(COLS, math.floor(x1 / COLW) + 1)
@@ -559,6 +583,8 @@ local function BuildGnome()
               elseif o.hurt > 0 then col = 3
               elseif (o.attack or 0) > 0 then col = 2
               else col = (math.floor(o.anim / 0.28) % 2) end
+            elseif o.shot then
+              row, col = 3, 5 + math.floor(o.t * 14) % 3
             else
               row, col = 3, ITEM[o.kind]
             end
