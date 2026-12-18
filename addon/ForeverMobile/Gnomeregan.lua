@@ -242,6 +242,29 @@ local function Use()
   end
 end
 
+-- el enemigo más cercano en la dirección 'ang' (sin pared delante) y su distancia
+local function Target(ang, reach)
+  local wall = CastRay(ang)
+  local best, bestD
+  for _, e in ipairs(G.enemies) do
+    if e.state ~= "dead" then
+      local dx, dy = e.x - G.px, e.y - G.py
+      local d = math.sqrt(dx * dx + dy * dy)
+      local rel = math.atan2(dy, dx) - ang
+      rel = (rel + math.pi) % (2 * math.pi) - math.pi
+      local half = math.atan(0.32 / math.max(d, 0.1))
+      if math.abs(rel) < half and d < reach and d < wall + 0.3 and (not bestD or d < bestD) then best, bestD = e, d end
+    end
+  end
+  return best, bestD
+end
+
+local function Damage(e, n)
+  e.hp = e.hp - n
+  e.hurt = 0.2
+  e.state = e.hp <= 0 and "dead" or "chase"
+end
+
 local function Shoot()
   if G.over or G.cd > 0 then return end
   if G.weapon == 2 and G.ammo <= 0 then
@@ -249,27 +272,21 @@ local function Shoot()
     G.cd = 0.4
     return
   end
-  G.cd = G.weapon == 1 and 0.45 or 0.35
   G.fireT = 0.15
-  if G.weapon == 2 then G.ammo = G.ammo - 1 end
-  local center = depth[math.floor(COLS / 2)] or 99
-  local best, bestD
-  for _, e in ipairs(G.enemies) do
-    if e.state ~= "dead" then
-      local dx, dy = e.x - G.px, e.y - G.py
-      local d = math.sqrt(dx * dx + dy * dy)
-      local rel = math.atan2(dy, dx) - G.ang
-      rel = (rel + math.pi) % (2 * math.pi) - math.pi
-      local half = math.atan(0.32 / math.max(d, 0.1))
-      local reach = G.weapon == 1 and 1.35 or 30
-      if math.abs(rel) < half and d < reach and d < center + 0.3 and (not bestD or d < bestD) then best, bestD = e, d end
+  if G.weapon == 1 then
+    -- llave inglesa: golpe cuerpo a cuerpo
+    G.cd = 0.45
+    local e = Target(G.ang, 1.35)
+    if e then Damage(e, 34 + math.random(0, 10)) end
+  else
+    -- trabuco: 7 perdigones en abanico; de cerca hace mucho daño, de lejos poco
+    G.cd = 0.75
+    G.fireT = 0.2
+    G.ammo = G.ammo - 1
+    for k = -3, 3 do
+      local e, d = Target(G.ang + k * 0.035 + (math.random() - 0.5) * 0.02, 14)
+      if e then Damage(e, math.floor(15 * math.max(0.3, 1 - d / 9))) end
     end
-  end
-  if best then
-    best.hp = best.hp - (G.weapon == 1 and 34 or 45) - math.random(0, 10)
-    best.hurt = 0.2
-    best.state = "chase"
-    if best.hp <= 0 then best.state = "dead" end
   end
 end
 
