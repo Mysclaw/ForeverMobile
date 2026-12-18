@@ -1,4 +1,4 @@
-FOREVER MOBILE 0.23.0 (para WoW Forever)
+FOREVER MOBILE 0.24.0 (para WoW Forever)
 ========================================
 
 INSTALAR

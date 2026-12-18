@@ -1,7 +1,7 @@
 ## Interface: 16001, 120105
 ## Title: Forever Mobile
 ## Notes: Un móvil dentro del juego: chats, llamadas y videollamadas, cámara, galería, LFL, WoWBank, Who?, WoWapop y SpotiWow.
-## Version: 0.23.0
+## Version: 0.24.0
 ## Notes-enUS: A phone inside the game: chats, calls and video calls, camera, gallery, LFL, WoWBank, Who?, WoWapop and SpotiWow.
 ## Notes-frFR: Un téléphone dans le jeu : discussions, appels et appels vidéo, appareil photo, galerie, LFL, WoWBank, Qui ?, WoWapop et SpotiWow.
 ## Notes-deDE: Ein Handy im Spiel: Chats, Anrufe und Videoanrufe, Kamera, Galerie, LFL, WoWBank, Wer?, WoWapop und SpotiWow.
