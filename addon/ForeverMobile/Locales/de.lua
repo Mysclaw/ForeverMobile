@@ -500,4 +500,6 @@ M.T.de = {
   ["Encaja las piezas y haz líneas"] = "Setze die Teile und fülle Reihen",
   ["Abre casillas sin pisar ninguna mina"] = "Öffne Felder, ohne eine Mine zu treffen",
   ["Come y crece sin chocarte"] = "Friss und wachse, ohne anzustoßen",
+  -- videollamada
+  ["Esperando su imagen... Si no aparece, poneos en grupo o en el objetivo: así WoW carga su personaje."] = "Warte auf das Bild... Wenn es nicht erscheint, bildet eine Gruppe oder nehmt euch ins Ziel: dann lädt WoW den Charakter.",
 }

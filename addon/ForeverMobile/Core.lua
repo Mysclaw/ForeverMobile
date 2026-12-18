@@ -651,6 +651,14 @@ function M:PartnerUnit()
     local name = UnitName(u)
     if name and not IsSecret(name) and Short(name) == call.partner then return u end
   end
+  local extra = { "target", "focus", "mouseover" }
+  for i = 1, 40 do extra[#extra + 1] = "nameplate" .. i end
+  for _, u in ipairs(extra) do
+    if UnitExists(u) and UnitIsPlayer(u) then
+      local name = UnitName(u)
+      if name and not IsSecret(name) and Short(name) == call.partner then return u end
+    end
+  end
   return nil
 end
 
@@ -663,7 +671,8 @@ function M:SetVideo(on, fromPartner)
 end
 
 M.EMOTES = {
-  { "Saludar", 64 }, { "Reír", 67 }, { "Aplaudir", 77 }, { "Bailar", 66 }, { "Llorar", 74 }, { "Beso", 73 },
+  -- números de animación de WoW: 67 saludar, 70 reír, 80 aplaudir, 69 bailar, 77 llorar, 76 beso
+  { "Saludar", 67 }, { "Reír", 70 }, { "Aplaudir", 80 }, { "Bailar", 69 }, { "Llorar", 77 }, { "Beso", 76 },
 }
 
 function M:SendEmote(anim)
@@ -1209,12 +1218,40 @@ function M:PinLink(map, x, y)
   return ok and link or nil
 end
 
+-- busca un mapa que admita marcas: el de la foto o, si no (ciudades, interiores), el de la zona que lo contiene
+local function WaypointPoint(map, x, y)
+  local m, px, py = map, x, y
+  for _ = 1, 6 do
+    if not m then return nil end
+    local ok, can = pcall(C_Map.CanSetUserWaypointOnMap, m)
+    if ok and can then return m, px, py end
+    local info = C_Map.GetMapInfo(m)
+    local parent = info and info.parentMapID
+    if not parent or parent == 0 then return nil end
+    local okw, cont, world = pcall(C_Map.GetWorldPosFromMapPos, m, CreateVector2D(px, py))
+    if not okw or not world then return nil end
+    local okp, _, pos = pcall(C_Map.GetMapPosFromWorldPos, cont, world, parent)
+    if not okp or not pos then return nil end
+    px, py = pos:GetXY()
+    m = parent
+  end
+  return nil
+end
+
 function M:RouteTo(map, x, y)
   if not (map and x and y) then return M:Toast(L["Esta foto no tiene ubicación"]) end
-  local ok = pcall(function()
-    C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(map, x, y))
+  local wm, wx, wy = WaypointPoint(map, x, y)
+  local ok = wm and pcall(function()
+    C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(wm, wx, wy))
     if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
       C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+    end
+  end)
+  -- abre el mapa en el sitio para que se vea dónde es
+  pcall(function()
+    if not InCombatLockdown() then
+      if OpenWorldMap then OpenWorldMap(wm or map)
+      elseif WorldMapFrame then ShowUIPanel(WorldMapFrame); WorldMapFrame:SetMapID(wm or map) end
     end
   end)
   M:Toast(ok and L["Ruta marcada: sigue la flecha y la distancia que salen en pantalla"]

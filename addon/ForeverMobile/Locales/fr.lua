@@ -500,4 +500,6 @@ M.T.fr = {
   ["Encaja las piezas y haz líneas"] = "Place les pièces et complète des lignes",
   ["Abre casillas sin pisar ninguna mina"] = "Ouvre les cases sans tomber sur une mine",
   ["Come y crece sin chocarte"] = "Mange et grandis sans te cogner",
+  -- videollamada
+  ["Esperando su imagen... Si no aparece, poneos en grupo o en el objetivo: así WoW carga su personaje."] = "En attente de son image... Si elle n'apparaît pas, groupez-vous ou ciblez-vous : WoW chargera son personnage.",
 }

@@ -500,4 +500,6 @@ M.T.zh = {
   ["Encaja las piezas y haz líneas"] = "摆放方块并消除行",
   ["Abre casillas sin pisar ninguna mina"] = "打开格子，别踩到地雷",
   ["Come y crece sin chocarte"] = "吃东西长大，别撞墙",
+  -- videollamada
+  ["Esperando su imagen... Si no aparece, poneos en grupo o en el objetivo: así WoW carga su personaje."] = "正在等待对方画面……如果没有出现，请组队或互相选为目标，这样魔兽世界才会加载角色。",
 }

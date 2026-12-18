@@ -500,4 +500,6 @@ M.T.ru = {
   ["Encaja las piezas y haz líneas"] = "Складывай фигуры и собирай линии",
   ["Abre casillas sin pisar ninguna mina"] = "Открывай клетки, не наступая на мины",
   ["Come y crece sin chocarte"] = "Ешь и расти, не врезаясь",
+  -- videollamada
+  ["Esperando su imagen... Si no aparece, poneos en grupo o en el objetivo: así WoW carga su personaje."] = "Ждём изображение... Если не появится, соберитесь в группу или возьмите друг друга в цель: так WoW загрузит персонажа.",
 }

@@ -500,4 +500,6 @@ M.T.en = {
   ["Encaja las piezas y haz líneas"] = "Fit the pieces and clear lines",
   ["Abre casillas sin pisar ninguna mina"] = "Open squares without hitting a mine",
   ["Come y crece sin chocarte"] = "Eat and grow without crashing",
+  -- videollamada
+  ["Esperando su imagen... Si no aparece, poneos en grupo o en el objetivo: así WoW carga su personaje."] = "Waiting for their picture... If it doesn't appear, group up or target each other: that makes WoW load their character.",
 }

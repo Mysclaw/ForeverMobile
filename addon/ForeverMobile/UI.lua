@@ -1445,20 +1445,14 @@ function UI:UpdateVideoModel(force)
     local cls = unit and UnitClass(unit)
     local who = (race and not M.IsSecret(race) and race or "") .. ((cls and not M.IsSecret(cls)) and (" " .. cls) or "")
     scr.vNote:SetText((who ~= "" and (who .. "\n\n") or "") ..
-      L["Está lejos de ti: cuando estéis cerca le verás en 3D y moviéndose como él."])
+      (unit and L["Está lejos de ti: cuando estéis cerca le verás en 3D y moviéndose como él."]
+        or L["Esperando su imagen... Si no aparece, poneos en grupo o en el objetivo: así WoW carga su personaje."]))
   end
   if ok then
     m:Show()
     m:SetPortraitZoom(0.55)
     m:SetAnimation(scr.partnerAnim or 0)
     scr.vAvatar:Hide(); scr.vNote:Hide()
-    -- si el juego no llega a cargar el modelo (muy lejos), se enseña la tarjeta
-    C_Timer.After(0.8, function()
-      if scr.vSource == src and m.GetModelFileID then
-        local okf, fid = pcall(m.GetModelFileID, m)
-        if okf and (not fid or fid == 0) then ShowFallback() end
-      end
-    end)
   else
     ShowFallback()
   end
@@ -1482,7 +1476,7 @@ function M:OnVideoEvent(kind, a, mine)
     end
   elseif kind == "emote" then
     local m = mine and scr.pip.model or scr.vModel
-    PlayAnim(m, a, a == 66 and 6 or 3)
+    PlayAnim(m, a, a == 69 and 6 or 3)
     if not mine then
       for _, e in ipairs(M.EMOTES) do
         if e[2] == a then scr.vEmote:SetText(L[e[1]] .. "!") end
