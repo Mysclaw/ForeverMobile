@@ -348,14 +348,17 @@ local function BuildHome()
     if app[3] == "settings" then last = app else apps[#apps + 1] = app end
   end
   if last then apps[#apps + 1] = last end
-  local size = 66
-  local COLS = 3
+  -- hasta 12 apps en 3 columnas; con más, 4 columnas un poco más pequeñas
+  local COLS = #apps > 12 and 4 or 3
+  local size = COLS == 4 and 56 or 66
+  local labelSize = COLS == 4 and 11 or 13
+  local step = size + 18
   local gap = (SW - COLS * size) / (COLS + 1)
   for i, app in ipairs(apps) do
     local col, row = (i - 1) % COLS, math.floor((i - 1) / COLS)
     local b = CreateFrame("Button", nil, scr)
     b:SetSize(size, size + 16)
-    b:SetPoint("TOPLEFT", gap + col * (size + gap), -176 - row * 84)
+    b:SetPoint("TOPLEFT", gap + col * (size + gap), -176 - row * step)
     local ic
     if app[4] then
       -- icono pintado a juego con la carcasa
@@ -381,8 +384,8 @@ local function BuildHome()
     hl:SetTexture(WHITE)
     hl:SetVertexColor(1, 0.9, 0.6, 0.18)
     hl:SetBlendMode("ADD")
-    local lb = Text(b, 13, 0.98, 0.93, 0.80, "CENTER")
-    M:ApplyTitleFont(lb, 13, "")
+    local lb = Text(b, labelSize, 0.98, 0.93, 0.80, "CENTER")
+    M:ApplyTitleFont(lb, labelSize, "")
     lb:SetShadowOffset(1, -1)
     lb:SetShadowColor(0, 0, 0, 1)
     lb:SetPoint("TOP", ic, "BOTTOM", 0, 2)

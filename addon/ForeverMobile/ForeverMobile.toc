@@ -26,6 +26,7 @@ LFL.lua
 Banco.lua
 Who.lua
 Estadisticas.lua
+Juegos.lua
 Voz.lua
 Subastas.lua
 MusicaDatos.lua
