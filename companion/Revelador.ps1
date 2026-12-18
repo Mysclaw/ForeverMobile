@@ -262,6 +262,10 @@ Write-Datos
 $script:hasSync = $false
 try { . (Join-Path $compDir 'LFLSync.ps1'); $script:hasSync = $true } catch { }
 
+# Parches de WoW Forever (foros oficiales de Blizzard) para la app Parches
+$script:hasParches = $false
+try { . (Join-Path $compDir 'Parches.ps1'); $script:hasParches = $true } catch { }
+
 while ($true) {
   if (Step-Update $addonDir) { Restart-Companion }
   if (-not (Test-AddonDir $addonDir)) {
@@ -290,5 +294,6 @@ while ($true) {
 
   if ($changed) { try { Write-Datos } catch { } }
   if ($script:hasSync) { Step-LFL }
+  if ($script:hasParches) { Step-Parches $addonDir }
   Start-Sleep -Seconds 2
 }

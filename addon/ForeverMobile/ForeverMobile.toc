@@ -19,6 +19,7 @@ Locales\zh.lua
 Core.lua
 fotos\ForeverMobileDatos.lua
 fotos\ForeverMobileLFL.lua
+fotos\ForeverMobileParches.lua
 UI.lua
 Idioma.lua
 Perfil.lua
@@ -28,6 +29,7 @@ Who.lua
 Estadisticas.lua
 Juegos.lua
 Gnomeregan.lua
+Parches.lua
 Voz.lua
 Subastas.lua
 MusicaDatos.lua

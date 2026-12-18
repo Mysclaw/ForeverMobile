@@ -532,4 +532,14 @@ M.T.fr = {
   ["+6 llaves para lanzar"] = "+6 clés à lancer",
   ["ATACAR"] = "ATTAQUER",
   ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio atacar · F usar · 1 golpear / 2 lanzar · P pausa"] = "W/S avancer · A/D de côté · Q/E ou flèches tourner · espace attaquer · F utiliser · 1 frapper / 2 lancer · P pause",
+  -- Parches
+  ["Parches"] = "Patchs",
+  ["Parches de Forever"] = "Patchs de Forever",
+  ["Aquí salen los últimos parches y hotfixes oficiales de WoW Forever.\n\nLos descarga el Companion de Forever Mobile desde los foros de Blizzard. Instálalo (github.com/Mysclaw/ForeverMobile) y entra de nuevo al juego."] = "Les derniers patchs et correctifs officiels de WoW Forever s'affichent ici.\n\nLe Companion de Forever Mobile les télécharge depuis les forums de Blizzard. Installe-le (github.com/Mysclaw/ForeverMobile) et reconnecte-toi.",
+  ["Consultado: "] = "Consulté : ",
+  ["se actualiza al entrar o con /reload"] = "mis à jour à la connexion ou avec /reload",
+  ["Nuevo"] = "Nouveau",
+  ["Parche"] = "Patch",
+  ["Texto oficial de Blizzard (en inglés)"] = "Texte officiel de Blizzard (en anglais)",
+  ["Nuevo parche de WoW Forever: "] = "Nouveau patch de WoW Forever : ",
 }

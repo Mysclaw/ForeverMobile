@@ -533,4 +533,14 @@ M.T.zh = {
   ["+6 llaves para lanzar"] = "+6 把投掷扳手",
   ["ATACAR"] = "攻击",
   ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio atacar · F usar · 1 golpear / 2 lanzar · P pausa"] = "W/S 前后 · A/D 平移 · Q/E 或方向键转向 · 空格攻击 · F 使用 · 1 挥击 / 2 投掷 · P 暂停",
+  -- Parches
+  ["Parches"] = "补丁",
+  ["Parches de Forever"] = "Forever 补丁",
+  ["Aquí salen los últimos parches y hotfixes oficiales de WoW Forever.\n\nLos descarga el Companion de Forever Mobile desde los foros de Blizzard. Instálalo (github.com/Mysclaw/ForeverMobile) y entra de nuevo al juego."] = "这里显示魔兽世界 Forever 最新的官方补丁和热修复。\n\n由 Forever Mobile Companion 从暴雪论坛下载。请安装它（github.com/Mysclaw/ForeverMobile）并重新登录游戏。",
+  ["Consultado: "] = "检查时间：",
+  ["se actualiza al entrar o con /reload"] = "登录或 /reload 时更新",
+  ["Nuevo"] = "新",
+  ["Parche"] = "补丁",
+  ["Texto oficial de Blizzard (en inglés)"] = "暴雪官方原文（英文）",
+  ["Nuevo parche de WoW Forever: "] = "魔兽世界 Forever 新补丁：",
 }

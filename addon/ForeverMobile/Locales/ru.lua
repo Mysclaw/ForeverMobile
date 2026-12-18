@@ -533,4 +533,14 @@ M.T.ru = {
   ["+6 llaves para lanzar"] = "+6 ключей для броска",
   ["ATACAR"] = "АТАКА",
   ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio atacar · F usar · 1 golpear / 2 lanzar · P pausa"] = "W/S идти · A/D вбок · Q/E или стрелки поворот · пробел атака · F использовать · 1 бить / 2 бросать · P пауза",
+  -- Parches
+  ["Parches"] = "Патчи",
+  ["Parches de Forever"] = "Патчи Forever",
+  ["Aquí salen los últimos parches y hotfixes oficiales de WoW Forever.\n\nLos descarga el Companion de Forever Mobile desde los foros de Blizzard. Instálalo (github.com/Mysclaw/ForeverMobile) y entra de nuevo al juego."] = "Здесь появляются последние официальные патчи и хотфиксы WoW Forever.\n\nИх скачивает Companion Forever Mobile с форумов Blizzard. Установи его (github.com/Mysclaw/ForeverMobile) и зайди в игру снова.",
+  ["Consultado: "] = "Проверено: ",
+  ["se actualiza al entrar o con /reload"] = "обновляется при входе или через /reload",
+  ["Nuevo"] = "Новое",
+  ["Parche"] = "Патч",
+  ["Texto oficial de Blizzard (en inglés)"] = "Официальный текст Blizzard (на английском)",
+  ["Nuevo parche de WoW Forever: "] = "Новый патч WoW Forever: ",
 }

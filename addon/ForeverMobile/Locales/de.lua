@@ -532,4 +532,14 @@ M.T.de = {
   ["+6 llaves para lanzar"] = "+6 Schraubenschlüssel zum Werfen",
   ["ATACAR"] = "ANGRIFF",
   ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio atacar · F usar · 1 golpear / 2 lanzar · P pausa"] = "W/S laufen · A/D seitwärts · Q/E oder Pfeile drehen · Leertaste angreifen · F benutzen · 1 schlagen / 2 werfen · P Pause",
+  -- Parches
+  ["Parches"] = "Patches",
+  ["Parches de Forever"] = "Forever-Patches",
+  ["Aquí salen los últimos parches y hotfixes oficiales de WoW Forever.\n\nLos descarga el Companion de Forever Mobile desde los foros de Blizzard. Instálalo (github.com/Mysclaw/ForeverMobile) y entra de nuevo al juego."] = "Hier erscheinen die neuesten offiziellen Patches und Hotfixes von WoW Forever.\n\nDer Forever Mobile Companion lädt sie aus den Blizzard-Foren. Installiere ihn (github.com/Mysclaw/ForeverMobile) und logge dich neu ein.",
+  ["Consultado: "] = "Abgerufen: ",
+  ["se actualiza al entrar o con /reload"] = "aktualisiert beim Einloggen oder mit /reload",
+  ["Nuevo"] = "Neu",
+  ["Parche"] = "Patch",
+  ["Texto oficial de Blizzard (en inglés)"] = "Offizieller Blizzard-Text (auf Englisch)",
+  ["Nuevo parche de WoW Forever: "] = "Neuer WoW-Forever-Patch: ",
 }
