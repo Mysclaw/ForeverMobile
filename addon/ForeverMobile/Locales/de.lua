@@ -530,4 +530,6 @@ M.T.de = {
   ["Escapa de la ciudad gnoma en primera persona"] = "Entkomme der Gnomenstadt in der Ego-Perspektive",
   ["No te quedan llaves para lanzar: pulsa 1 para golpear"] = "Keine Schraubenschlüssel mehr zum Werfen: drücke 1 zum Schlagen",
   ["+6 llaves para lanzar"] = "+6 Schraubenschlüssel zum Werfen",
+  ["ATACAR"] = "ANGRIFF",
+  ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio atacar · F usar · 1 golpear / 2 lanzar · P pausa"] = "W/S laufen · A/D seitwärts · Q/E oder Pfeile drehen · Leertaste angreifen · F benutzen · 1 schlagen / 2 werfen · P Pause",
 }

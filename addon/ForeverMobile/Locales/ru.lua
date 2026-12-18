@@ -531,4 +531,6 @@ M.T.ru = {
   ["Gnomeregan"] = "Гномреган",
   ["No te quedan llaves para lanzar: pulsa 1 para golpear"] = "Ключей для броска нет: нажми 1, чтобы бить",
   ["+6 llaves para lanzar"] = "+6 ключей для броска",
+  ["ATACAR"] = "АТАКА",
+  ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio atacar · F usar · 1 golpear / 2 lanzar · P pausa"] = "W/S идти · A/D вбок · Q/E или стрелки поворот · пробел атака · F использовать · 1 бить / 2 бросать · P пауза",
 }

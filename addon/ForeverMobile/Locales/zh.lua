@@ -531,4 +531,6 @@ M.T.zh = {
   ["Gnomeregan"] = "诺莫瑞根",
   ["No te quedan llaves para lanzar: pulsa 1 para golpear"] = "没有可投掷的扳手了：按 1 近战攻击",
   ["+6 llaves para lanzar"] = "+6 把投掷扳手",
+  ["ATACAR"] = "攻击",
+  ["W/S avanzar · A/D de lado · Q/E o flechas girar · espacio atacar · F usar · 1 golpear / 2 lanzar · P pausa"] = "W/S 前后 · A/D 平移 · Q/E 或方向键转向 · 空格攻击 · F 使用 · 1 挥击 / 2 投掷 · P 暂停",
 }
