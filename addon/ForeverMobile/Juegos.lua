@@ -752,6 +752,8 @@ local GAMES = {
       if b.mines2 then t[#t + 1] = L["Medio"] .. " " .. b.mines2 .. " s" end
       return #t > 0 and table.concat(t, "  ·  ") or nil
     end },
+  { id = "g_gnome", name = "Gnomeregan", desc = "Escapa de la ciudad gnoma en primera persona", icon = "Interface\\Icons\\INV_Gizmo_01",
+    best = function(b) return b.gnome and string.format("%d:%02d", math.floor(b.gnome / 60), b.gnome % 60) end },
   { id = "g_snake", name = "Serpiente", desc = "Come y crece sin chocarte", icon = "Interface\\Icons\\Ability_Hunter_Pet_WindSerpent",
     best = function(b) return b.snake and (b.snake .. L[" puntos"]) end },
 }
@@ -763,8 +765,8 @@ local function BuildMenu()
   local rows = {}
   for i, gm in ipairs(GAMES) do
     local r = CreateFrame("Button", nil, scr)
-    r:SetSize(H.SW - 20, 74)
-    r:SetPoint("TOPLEFT", 10, -(H.HEADER + 10) - (i - 1) * 84)
+    r:SetSize(H.SW - 20, 70)
+    r:SetPoint("TOPLEFT", 10, -(H.HEADER + 8) - (i - 1) * 76)
     local bg = H.Tex(r, "BACKGROUND", 0.12, 0.13, 0.16, 1)
     bg:SetAllPoints()
     local edge = H.Tex(r, "BORDER", 0.85, 0.65, 0.22, 0.45)
@@ -794,7 +796,7 @@ local function BuildMenu()
   end
   local tip = H.Text(scr, 10, 0.55, 0.57, 0.6, "CENTER")
   tip:SetWidth(H.SW - 30)
-  tip:SetPoint("TOP", 0, -(H.HEADER + 10) - #GAMES * 84 - 8)
+  tip:SetPoint("TOP", 0, -(H.HEADER + 8) - #GAMES * 76 - 6)
   tip:SetText(L["Se juega con los botones o con el teclado (flechas o WASD). Mientras juegas, esas teclas no mueven a tu personaje; cierra el juego para volver a moverte."])
 
   function scr:Refresh()

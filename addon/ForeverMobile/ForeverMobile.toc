@@ -27,6 +27,7 @@ Banco.lua
 Who.lua
 Estadisticas.lua
 Juegos.lua
+Gnomeregan.lua
 Voz.lua
 Subastas.lua
 MusicaDatos.lua
