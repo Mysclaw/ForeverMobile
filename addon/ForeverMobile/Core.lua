@@ -4,7 +4,7 @@ local L = M.L
 _G.ForeverMobile = M
 
 M.PREFIX = "AZMOVIL"
-M.VERSION = "0.22.0"
+M.VERSION = "0.23.0"
 
 local DEFAULTS = {
   chats = {},      -- [clave] = { display, msgs = { {me, text, t} }, unread, last }

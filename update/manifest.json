@@ -1,14 +1,14 @@
 {
- "addon": "0.22.0",
+ "addon": "0.23.0",
  "companion": "1.1.0",
  "files": {
   "addon/ForeverMobile/Banco.lua": "c6fed425f0424c0cd7798abae69c368221da58566958924d08834a0608dd7d32",
-  "addon/ForeverMobile/Core.lua": "f845ad502aa1a421a6a5ae912a946f3e7c278e17f67b02db7e307d43b3144d61",
+  "addon/ForeverMobile/Core.lua": "555e1c1408b49a5ab773da5d1ca72f89b72bd28ce2f45ee78e0ec058d5530f6d",
   "addon/ForeverMobile/Estadisticas.lua": "4fa7ba34b542e49f85698ce4629d7fc09f808112680059e7395fd728770d33c3",
-  "addon/ForeverMobile/ForeverMobile.toc": "4f9cbee7578b3a150f72c9bb3501e410566b704db36e8feb7563ce79248a5c9f",
+  "addon/ForeverMobile/ForeverMobile.toc": "f65a9aea05a754f242ac6886c3da94b69e7532416f8b6be4b8ddb80d6e1b6b26",
   "addon/ForeverMobile/Idioma.lua": "86bde5a8fa8634857e19ef37adea1ac751c675387bed521bf02ce23d0b6b42e6",
   "addon/ForeverMobile/Juegos.lua": "ef4e15a69f3288223f4c9cf26edbf6e67e40b8f55ebce5c1177ef61fad23509e",
-  "addon/ForeverMobile/LEEME.txt": "1f4dbe66cc21b61f087c3ebaa4e987aa76182e6eb528a2c4ce3fd8e3383aeb3c",
+  "addon/ForeverMobile/LEEME.txt": "eb9454c0f6f47207044776557cbb055b74a8afc9dfe5555b744563f9e3f2b151",
   "addon/ForeverMobile/LFL.lua": "09e9e067d4e6cd9759ebe5be7be2ad0feb85b3507b9cd89b802cd55c863ff465",
   "addon/ForeverMobile/Locale.lua": "2a5987a5946aecfff246982c74a00835338826717242ade51ba6cb52ff90100b",
   "addon/ForeverMobile/Locales/de.lua": "64f29c015e60520ca4674fd105c42d45e3cbd2b21e9ed8b84d1280d22128cf70",
