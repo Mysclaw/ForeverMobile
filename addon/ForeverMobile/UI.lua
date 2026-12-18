@@ -342,23 +342,99 @@ local function BuildHome()
   scr.date:SetShadowOffset(1, -1)
   scr.date:SetPoint("TOP", scr.clock, "BOTTOM", 0, -4)
 
-  -- Ajustes siempre al final
+  -- Ajustes al final de la primera página
+  local PER = 12
   local apps, last = {}, nil
   for _, app in ipairs(UI.homeApps) do
     if app[3] == "settings" then last = app else apps[#apps + 1] = app end
   end
-  if last then apps[#apps + 1] = last end
-  -- hasta 12 apps en 3 columnas; con más, 4 columnas un poco más pequeñas
-  local COLS = #apps > 12 and 4 or 3
-  local size = COLS == 4 and 56 or 66
-  local labelSize = COLS == 4 and 11 or 13
-  local step = size + 18
+  if last then table.insert(apps, math.min(#apps + 1, PER), last) end
+
+  local COLS, size, step = 3, 66, 82
   local gap = (SW - COLS * size) / (COLS + 1)
+  local npages = math.max(1, math.ceil(#apps / PER))
+  local SCREEN_H = SH - TOPBAR
+
+  -- páginas que se pasan deslizando
+  local holder = CreateFrame("Frame", nil, scr)
+  holder:SetPoint("TOPLEFT", 0, -140)
+  holder:SetPoint("BOTTOMRIGHT")
+  holder:SetClipsChildren(true)
+  local pages = {}
+  for n = 1, npages do
+    local pg = CreateFrame("Frame", nil, holder)
+    pg:SetSize(SW, SCREEN_H - 140)
+    pages[n] = pg
+  end
+  scr.page, scr.npages, scr.drag = 1, npages, 0
+
+  local dots = {}
+  for n = 1, npages do
+    local d = Circle(scr, 7, "OVERLAY")
+    d:SetPoint("BOTTOM", scr, "BOTTOM", (n - (npages + 1) / 2) * 14, 8)
+    dots[n] = d
+  end
+  local function Layout()
+    for n, pg in ipairs(pages) do
+      pg:ClearAllPoints()
+      pg:SetPoint("TOPLEFT", holder, "TOPLEFT", (n - scr.page) * SW + scr.drag, 0)
+      -- solo la página que se ve (y la vecina mientras arrastras): así ningún icono escondido recibe clics
+      pg:SetShown(n == scr.page or (scr.drag ~= 0 and math.abs(n - scr.page) == 1))
+    end
+    for n, d in ipairs(dots) do
+      d:SetVertexColor(1, 0.9, 0.7, n == scr.page and 1 or 0.35)
+      d:SetShown(npages > 1)
+    end
+  end
+  function scr:GoPage(n)
+    self.page = math.max(1, math.min(npages, n))
+    self.drag = 0
+    Layout()
+  end
+
+  -- deslizar: se sigue el ratón mientras está pulsado sobre la pantalla de inicio
+  local track
+  local function CursorX()
+    local x = GetCursorPosition()
+    return x / scr:GetEffectiveScale()
+  end
+  local function EndSwipe()
+    if not track then return false end
+    local dx = CursorX() - track
+    track = nil
+    if math.abs(dx) > 40 and npages > 1 then
+      scr:GoPage(scr.page + (dx < 0 and 1 or -1))
+      return true
+    end
+    scr.drag = 0
+    Layout()
+    return math.abs(dx) > 12      -- un arrastre corto tampoco abre la app
+  end
+  scr:EnableMouse(true)
+  scr:EnableMouseWheel(true)
+  scr:SetScript("OnMouseWheel", function(self, delta) self:GoPage(self.page - delta) end)
+  scr:SetScript("OnMouseDown", function() track = CursorX() end)
+  scr:SetScript("OnMouseUp", function() EndSwipe() end)
+  scr:SetScript("OnUpdate", function()
+    if track then
+      if not IsMouseButtonDown("LeftButton") then
+        EndSwipe()
+      elseif npages > 1 then
+        local dx = CursorX() - track
+        if (scr.page == 1 and dx > 0) or (scr.page == npages and dx < 0) then dx = dx / 3 end
+        scr.drag = dx
+        Layout()
+      end
+    end
+  end)
+
   for i, app in ipairs(apps) do
-    local col, row = (i - 1) % COLS, math.floor((i - 1) / COLS)
-    local b = CreateFrame("Button", nil, scr)
+    local pn = math.floor((i - 1) / PER) + 1
+    local k = (i - 1) % PER
+    local col, row = k % COLS, math.floor(k / COLS)
+    local b = CreateFrame("Button", nil, pages[pn])
     b:SetSize(size, size + 16)
-    b:SetPoint("TOPLEFT", gap + col * (size + gap), -176 - row * step)
+    b:SetPoint("TOPLEFT", gap + col * (size + gap), -16 - row * step)
     local ic
     if app[4] then
       -- icono pintado a juego con la carcasa
@@ -384,18 +460,23 @@ local function BuildHome()
     hl:SetTexture(WHITE)
     hl:SetVertexColor(1, 0.9, 0.6, 0.18)
     hl:SetBlendMode("ADD")
-    local lb = Text(b, labelSize, 0.98, 0.93, 0.80, "CENTER")
-    M:ApplyTitleFont(lb, labelSize, "")
+    local lb = Text(b, 13, 0.98, 0.93, 0.80, "CENTER")
+    M:ApplyTitleFont(lb, 13, "")
     lb:SetShadowOffset(1, -1)
     lb:SetShadowColor(0, 0, 0, 1)
     lb:SetPoint("TOP", ic, "BOTTOM", 0, 2)
     lb:SetText(L[app[1]])
-    b:SetScript("OnClick", function() UI:Show(app[3]) end)
+    b:SetScript("OnMouseDown", function() track = CursorX() end)
+    b:SetScript("OnClick", function()
+      if EndSwipe() then return end
+      UI:Show(app[3])
+    end)
     if app[3] == "chats" then
       scr.badge = Badge(b, 20)
       scr.badge:SetPoint("CENTER", ic, "TOPRIGHT", -6, -8)
     end
   end
+  Layout()
 
   function scr:Refresh()
     self.clock:SetText(date("%H:%M"))
@@ -2163,7 +2244,10 @@ function M:BuildUI()
   hglow:SetAllPoints()
   hglow:SetVertexColor(0.3, 1, 1, 0.35)
   hglow:SetBlendMode("ADD")
-  home:SetScript("OnClick", function() UI:Show(M.call and "call" or "home") end)
+  home:SetScript("OnClick", function()
+    if UI.current == "home" and UI.screens.home.GoPage then UI.screens.home:GoPage(1) end
+    UI:Show(M.call and "call" or "home")
+  end)
   UI.homeButton = home
 
   -- pantalla
@@ -2171,6 +2255,7 @@ function M:BuildUI()
   s:SetPoint("TOPLEFT", SCREEN_X, SCREEN_Y)
   s:SetSize(SW, SH)
   s:SetClipsChildren(true)
+  s:EnableMouse(true)      -- dentro de la pantalla no se arrastra el móvil: solo por la carcasa
   UI.screen = s
   local wp = s:CreateTexture(nil, "BACKGROUND", nil, -8)
   wp:SetAllPoints()
