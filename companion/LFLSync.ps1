@@ -142,11 +142,12 @@ $script:hasLua = $true
 try { Add-Type -TypeDefinition $luaCode } catch { $script:hasLua = $false }
 
 function Get-Dict($d, $k) {
-  if ($d -ne $null -and $d -is [System.Collections.IDictionary] -and $d.Contains($k)) { return $d[$k] }
+  # el lector de Lua da Dictionary<string,object>: Contains solo existe a través de IDictionary
+  if ($d -ne $null -and $d -is [System.Collections.IDictionary] -and ([System.Collections.IDictionary]$d).Contains($k)) { return $d[$k] }
   return $null
 }
 function Test-Key($d, $k) {
-  return ($d -ne $null -and $d -is [System.Collections.IDictionary] -and $d.Contains($k))
+  return ($d -ne $null -and $d -is [System.Collections.IDictionary] -and ([System.Collections.IDictionary]$d).Contains($k))
 }
 
 function Find-SV {
@@ -266,13 +267,13 @@ function Write-LFLLua($keep, $c) {
 }
 
 function Sync-LFL {
-  if (-not $script:hasLua) { return }
+  if (-not $script:hasLua) { Write-CompLog 'LFL: no se pudo preparar el lector de datos del addon'; return }
   if (-not (Test-Path $script:servFile)) { return }
   $script:server = ([string](Get-Content $script:servFile -TotalCount 1 -Encoding UTF8)).Trim().TrimEnd('/')
   if ($script:server -notmatch '^https://') { return }
 
   $svf = Find-SV
-  if (-not $svf) { return }
+  if (-not $svf) { Write-CompLog 'LFL: no encuentro los datos guardados del addon (WTF\Account\...\ForeverMobile.lua)'; return }
   $root = [LuaSV]::Parse([IO.File]::ReadAllText($svf.FullName, [Text.Encoding]::UTF8))
   $db = Get-Dict $root 'ForeverMobileDB'
   if (-not $db) { $db = Get-Dict $root 'AzerothMovilDB' }   # datos aún con el nombre antiguo
@@ -393,6 +394,10 @@ function Sync-LFL {
   }
   [IO.File]::WriteAllText($script:flIndex, ($keep | ConvertTo-Json -Depth 5), $utf8)
   Write-LFLLua $keep $c
+  if ($downloads -gt 0 -or -not $script:lflLogged) {
+    Write-CompLog ('LFL: ' + $keep.Count + ' perfiles guardados, ' + $downloads + ' fotos nuevas' + $(if ($published) { ', tu perfil está subido' } else { '' }))
+    $script:lflLogged = $true
+  }
 }
 
 # Se llama en cada vuelta del revelador: sincroniza cada 5 minutos o cuando el juego guarda datos
@@ -403,6 +408,6 @@ function Step-LFL {
   if (((Get-Date) - $script:lastSync).TotalMinutes -ge 5 -or $svTime -ne $script:lastSV) {
     $script:lastSync = Get-Date
     $script:lastSV = $svTime
-    try { Sync-LFL } catch { Write-Host ('  LFL: ' + $_.Exception.Message) -ForegroundColor DarkYellow }
+    try { Sync-LFL } catch { Write-CompLog ('LFL: ' + $_.Exception.Message + ' (línea ' + $_.InvocationInfo.ScriptLineNumber + ')') }
   }
 }

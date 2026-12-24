@@ -1,6 +1,6 @@
 {
  "addon": "0.24.0",
- "companion": "1.2.0",
+ "companion": "1.2.1",
  "files": {
   "addon/ForeverMobile/Banco.lua": "c6fed425f0424c0cd7798abae69c368221da58566958924d08834a0608dd7d32",
   "addon/ForeverMobile/Core.lua": "075981c251d27e1e1403c54a3ce4f233d2cd41a89202ab0990d7eda57589f959",
@@ -81,12 +81,12 @@
   "companion/Desinstalar.bat": "4784f4c311a7617228c9ed03a4c38f38f4228f98905f7066bc85a3fa8a9a86b8",
   "companion/Desinstalar.ps1": "ae16014e4deae43a62ec665573ad093ec59e9c307b2224bdd6c7d2e41ed66a0f",
   "companion/Instalar.ps1": "2bc1bee873ae92f59ed86b2c5126dad0332bb39d1c132bdf8a08b6d9d2d407b2",
-  "companion/LFLSync.ps1": "9022d7c5936112bba23da4eb759bcb86142dc3583edff9c022c4cd3f2fd3b1cd",
+  "companion/LFLSync.ps1": "82951931f785c8b7ddcc1dad78d043fc6d39bc7666103455337f54cbf6ed0635",
   "companion/Parches.ps1": "6fb3d523de1eda0601ee4cbd561fdd6266f0dd6df66b5ed57907d80b8ebc9dd9",
   "companion/Revelador.ps1": "17efd17064d8a261cc25c501c2747965a7af232362961174f32cf5e1f6f1e275",
   "companion/ReveladorOculto.vbs": "1e0597ff17b1d74f1ac353bac5aa933627f26e6e4a50769544f364c7f23d1545",
   "companion/repo.txt": "9a17c66adae5547f1a55e81e3da5dcc6e8b52ff2a779b751df9d15066fe07d41",
   "companion/servidor.txt": "72c843b3e7fbe9f0e1f3e9f2dd0b6924f26981d7ba2e19fc7a55c655dcdace00",
-  "companion/version.txt": "1e5b51cde515396a9fa762909cf8ca6584ccc564b325d2eebeea76175fe95c4d"
+  "companion/version.txt": "6cf4e084b47f33c9b02ef79279d157833868f8f70514169a768be353ee328fea"
  }
 }
